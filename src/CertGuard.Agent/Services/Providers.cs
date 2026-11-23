@@ -554,7 +554,10 @@ public class IisProvider : IDeployProvider
     public async Task<(bool ok, string[]? deployedDomains)> DeployAsync(string certPem, string keyPem, string[] domains, CancellationToken ct)
     {
         LastError = null;
-        var primaryDomain = domains.Length > 0 ? domains[0] : "unknown";
+        // 主域名：复用 PrimaryDomain 取首个非通配条目（纯通配则剥掉 *. 前缀，与 Nginx/Apache 口径一致）。
+        // 历史缺陷：直接取 domains[0] 时通配证书拼出 SystemTemp\CertGuard\*.example.com，
+        // '*' 是 Windows 非法文件名字符，创建目录直接抛"文件名、目录名或卷标语法不正确"
+        var primaryDomain = CertFile.PrimaryDomain(domains);
 
         var pfxPath = await CreatePfxAsync(certPem, keyPem, primaryDomain, ct);
         if (pfxPath is null)
@@ -615,56 +618,44 @@ public class IisProvider : IDeployProvider
             var skipped = new List<string>();
             var deployed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            foreach (var domain in domains)
+            // 通配证书条目（*.example.com）可命中具体子域绑定，下文一律使用绑定上的真实主机名
+            foreach (var (siteName, host, hadHttps) in MatchBindings(allSiteBindings, domains, skipped, _log))
             {
-                _log.LogInformation("域名 '{Domain}': 检查 {Count} 个站点的绑定", domain, allSiteBindings.Count);
-                var matchedSites = new List<string>();
-
-                foreach (var (siteName, bindings) in allSiteBindings)
+                if (hadHttps)
                 {
-                    _log.LogInformation("  检查站点 '{Site}' 绑定是否包含域名 '{Domain}'", siteName, domain);
-                    if (SiteHasBindingForDomain(bindings, domain))
-                    {
-                        _log.LogInformation("  [√] 匹配: {Site}", siteName);
-                        matchedSites.Add(siteName);
-                    }
-                }
-
-                if (matchedSites.Count == 0)
-                {
-                    skipped.Add(domain + " -- IIS 上无站点服务此域名");
+                    // 已有 HTTPS 绑定（任意端口/IP，如 *:443:host、10.0.0.5:8443:host）：不删不建，
+                    // 按主机名定位该站点全部 HTTPS 绑定逐一换证书——对齐 Nginx/Apache 的"原地替换证书"语义。
+                    // 删除重建会把端口归一到 443（非 443 绑定静默漏换证书）、丢失绑定的 IP/SNI 等原有配置，
+                    // 且存在删除到重建之间绑定短暂消失的窗口
+                    var psReplace =
+                        "Import-Module WebAdministration; " +
+                        "$bs = @(Get-WebBinding -Name '" + siteName + "' -Protocol 'https' -HostHeader '" + host + "'); " +
+                        "if ($bs.Count -eq 0) { throw 'HTTPS binding not found' } " +
+                        "foreach ($b in $bs) { $b.AddSslCertificate('" + hash + "', 'MY') }";
+                    var (rOk, rText) = await Proc.Exec("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -Command \"" + psReplace + "\"", ct);
+                    if (rOk) { updated++; deployed.Add(host); }
+                    else { _log.LogError("PowerShell 更新绑定证书失败: {Text}", rText); skipped.Add(host + "@" + siteName + " -- 更新证书失败"); }
                     continue;
                 }
 
-                foreach (var siteName in matchedSites)
+                // 仅有 HTTP 绑定 → 新建 443 HTTPS 绑定
+                var bindingInfo = "protocol='https',bindingInformation='*:443:" + host + "'";
+                var (addOk, addText) = await Proc.Exec(_appCmd, "set site /site.name:\"" + siteName + "\" /+bindings.[" + bindingInfo + "]", ct);
+                if (!addOk) { skipped.Add(host + "@" + siteName + " -- 新建 HTTPS 绑定失败"); continue; }
+                // appcmd 设置 SNI 标志（set 语法直接设置集合元素属性，不同于 /+ 添加语法）
+                var (sniOk, sniText) = await Proc.Exec(_appCmd, "set site /site.name:\"" + siteName + "\" /bindings.[" + bindingInfo + "].sslFlags:1", ct);
+                if (!sniOk)
                 {
-                    var bindings = allSiteBindings[siteName];
-
-                    // 如果已有 HTTPS 绑定则删除（避免端口/域名冲突），否则跳过删除
-                    var hasHttpsBinding = SiteHasHttpsBindingForDomain(bindings, domain);
-                    if (hasHttpsBinding)
-                    {
-                        await Proc.Exec(_appCmd, "set site /site.name:\"" + siteName + "\" /-bindings.[protocol='https',bindingInformation='*:443:" + domain + "']", ct);
-                    }
-
-                    // 新建 HTTPS 绑定（不含 sslFlags，避免 appcmd 解析非键属性失败）
-                    var (addOk, addText) = await Proc.Exec(_appCmd, "set site /site.name:\"" + siteName + "\" /+bindings.[protocol='https',bindingInformation='*:443:" + domain + "']", ct);
-                    if (!addOk) { skipped.Add(domain + "@" + siteName + " -- 新建 HTTPS 绑定失败"); continue; }
-                    var psScript = "Import-Module WebAdministration; " +
-                        "$b = Get-WebBinding -Name '" + siteName + "' -Protocol 'https' -HostHeader '" + domain + "'; " +
-                        "if ($b) { " +
-                        "   $b.AddSslCertificate('" + hash + "', 'MY'); " +
-                        "} else { throw 'HTTPS binding not found' }";
-                    // appcmd 设置 SNI 标志（set 语法直接设置集合元素属性，不同于 /+ 添加语法）
-                    var (sniOk, sniText) = await Proc.Exec(_appCmd, "set site /site.name:\"" + siteName + "\" /bindings.[protocol='https',bindingInformation='*:443:" + domain + "'].sslFlags:1", ct);
-                    if (!sniOk)
-                    {
-                        _log.LogWarning("appcmd 启用 SNI 失败，跳过 SNI 设置: {Text}", sniText);
-                    }
-                    var (psOk, psText) = await Proc.Exec("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -Command \"" + psScript + "\"", ct);
-                    if (psOk) { updated++; deployed.Add(domain); }
-                    else { _log.LogError("PowerShell 分配证书失败: {Text}", psText); skipped.Add(domain + "@" + siteName + " -- 分配证书失败"); }
+                    _log.LogWarning("appcmd 启用 SNI 失败，跳过 SNI 设置: {Text}", sniText);
                 }
+                var psScript = "Import-Module WebAdministration; " +
+                    "$b = Get-WebBinding -Name '" + siteName + "' -Protocol 'https' -HostHeader '" + host + "'; " +
+                    "if ($b) { " +
+                    "   $b.AddSslCertificate('" + hash + "', 'MY'); " +
+                    "} else { throw 'HTTPS binding not found' }";
+                var (psOk, psText) = await Proc.Exec("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -Command \"" + psScript + "\"", ct);
+                if (psOk) { updated++; deployed.Add(host); }
+                else { _log.LogError("PowerShell 分配证书失败: {Text}", psText); skipped.Add(host + "@" + siteName + " -- 分配证书失败"); }
             }
 
             if (deployed.Count == 0)
@@ -779,33 +770,53 @@ public class IisProvider : IDeployProvider
         return line.Substring(0, slashIdx);
     }
 
+    /// <summary>证书域名与全部站点绑定的匹配结果，按「站点名 + 主机名」去重合并后返回：
+    /// (站点名, 绑定上的真实主机名, 该主机名是否已有 HTTPS 绑定)；无任何匹配的域名记入 skipped。
+    /// 通配证书条目（*.example.com）可命中具体子域绑定（www.example.com），返回的是绑定上的真实主机名，
+    /// appcmd/PowerShell 必须用它拼绑定信息，不能用通配符本身。</summary>
+    private static List<(string Site, string Host, bool HadHttps)> MatchBindings(
+        Dictionary<string, string> allSiteBindings, string[] domains, List<string> skipped, ILogger log)
+    {
+        // 同一绑定可能被多次命中（同主机的 http/https 多条绑定；通配条目与具体条目同时命中），
+        // 按 key 合并只处理一次——否则第二次新建绑定会因已存在而失败
+        var matched = new Dictionary<string, (string Site, string Host, bool HadHttps)>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var domain in domains)
+        {
+            log.LogInformation("域名 '{Domain}': 检查 {Count} 个站点的绑定", domain, allSiteBindings.Count);
+            var hitAny = false;
+
+            foreach (var (siteName, bindings) in allSiteBindings)
+            {
+                log.LogInformation("  检查站点 '{Site}' 绑定是否包含域名 '{Domain}'", siteName, domain);
+                foreach (var line in bindings.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var host = ExtractHostFromBindingLine(line);
+                    if (string.IsNullOrEmpty(host) || !DomainMatches(domain, host)) continue;
+
+                    hitAny = true;
+                    log.LogInformation("  [√] 匹配: {Site} 绑定 {Host}", siteName, host);
+                    var key = siteName + "\n" + host; // 站点名不含换行，保证 key 唯一
+                    var hadHttps = ExtractProtocolFromBindingLine(line) == "https";
+                    if (matched.TryGetValue(key, out var prev)) hadHttps |= prev.HadHttps;
+                    matched[key] = (siteName, host, hadHttps);
+                }
+            }
+
+            if (!hitAny) skipped.Add(domain + " -- IIS 上无站点服务此域名");
+        }
+
+        return matched.Values.ToList();
+    }
+
+    /// <summary>证书域名是否覆盖绑定主机名：精确等值，或证书为通配符（*.base）且主机名是其一级子域
+    /// （通配规则复用 NginxConfigParser.DomainMatch，与 Nginx/Apache 一致）。
+    /// 不接受反向匹配（证书是具体域名、绑定主机名是通配符）：通配绑定服务全部子域，
+    /// 换成只覆盖单个子域的证书会让其它子域握手失败</summary>
     private static bool DomainMatches(string domain, string host)
     {
-        return string.Equals(domain, host, StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static bool SiteHasBindingForDomain(string bindingsOutput, string domain)
-    {
-        foreach (var line in bindingsOutput.Split('\n', StringSplitOptions.RemoveEmptyEntries))
-        {
-            var host = ExtractHostFromBindingLine(line);
-            if (string.IsNullOrEmpty(host)) continue;
-            if (DomainMatches(domain, host)) return true;
-        }
-        return false;
-    }
-
-    private static bool SiteHasHttpsBindingForDomain(string bindingsOutput, string domain)
-    {
-        foreach (var line in bindingsOutput.Split('\n', StringSplitOptions.RemoveEmptyEntries))
-        {
-            var protocol = ExtractProtocolFromBindingLine(line);
-            if (protocol != "https") continue;
-            var host = ExtractHostFromBindingLine(line);
-            if (string.IsNullOrEmpty(host)) continue;
-            if (DomainMatches(domain, host)) return true;
-        }
-        return false;
+        if (host.StartsWith('*') && !domain.StartsWith('*')) return false;
+        return NginxConfigParser.DomainMatch(host, domain);
     }
 }
 

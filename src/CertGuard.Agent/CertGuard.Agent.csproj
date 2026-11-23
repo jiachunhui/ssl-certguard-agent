@@ -7,8 +7,8 @@
     <AssemblyName>certguard-agent</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>1.1.3</Version>
-    <AssemblyVersion>1.1.3.0</AssemblyVersion>
+    <Version>1.1.28</Version>
+    <AssemblyVersion>1.1.28.0</AssemblyVersion>
     <Description>CertGuard Agent - SSL certificate auto-deployment daemon</Description>
     <Authors>TOPSSL.CN</Authors>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
