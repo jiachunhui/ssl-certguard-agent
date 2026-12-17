@@ -9,7 +9,7 @@
     "build": "vitepress build",
     "preview": "vitepress preview"
   },
-  "devDependencies": {
+  "dependencies": {
     "vitepress": "^1.6.3"
   }
 }
