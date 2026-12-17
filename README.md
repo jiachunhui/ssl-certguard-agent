@@ -1,119 +1,77 @@
 # CertGuard Agent
 
-> 开源证书自动部署守护进程 — 配合 [TOPSSL.CN](https://topssl.cn) 平台使用
+TOPSSL.CN 的 SSL 证书自动部署守护进程。安装在运行 Web 服务的服务器上，接收平台下发的证书与私钥，写入 Nginx、Apache 或 IIS 并重载服务。
 
-## 简介
+文档站：<https://certguard.topssl.cn>
 
-CertGuard Agent 是一个轻量级的后台守护进程，安装在你运行 Web 服务的服务器上，自动完成 SSL 证书的部署和续签。
+## 能做什么
 
-**核心原则：私钥不出服务器**。所有密钥生成和证书部署操作完全在本地完成，平台只下发签名证书和任务指令。
+这是一个常驻后台的 .NET 8 程序，以 self-contained 方式发布，服务器上不用另装运行时。它不向 CA 申请证书，也不在本机生成私钥。
 
-## 支持的 Web 服务
+- 用控制台签发的一次性注册令牌向平台注册。成功后令牌不再使用，之后的请求带 HMAC-SHA256 签名。
+- 默认每 60 秒心跳一次（`heartbeat_sec` 或 `--heartbeat`），并拉取任务。
+- `deploy_cert` 必须同时带证书 PEM、私钥 PEM 和域名。Agent 写入本机 Web 服务，校验通过后重载，再把结果报回平台。缺少证书或私钥会直接失败。
+- 本机没有可用的 Web 服务时，Agent 保持在线，但拒绝部署任务。
+- 心跳带回的平台版本与本地不一致时，按架构下载更新包并替换。Linux 包是 `.tar.gz`，Windows 包是 `.zip`。
+- 另外处理 `update_agent`、`health_report`、`uninstall_agent`。
 
-| 服务 | 平台 | 状态 |
-|------|------|------|
-| Nginx | Linux | ✅ 已支持 |
-| Apache | Linux | ✅ 已支持 |
-| IIS | Windows | ✅ 已支持 |
-| 通用文件模式 | 跨平台 | ✅ 已支持（兜底方案） |
+Agent 不向平台上传密钥文件内容。
 
-## 快速开始
+## 支持的系统
 
-在 TOPSSL.CN 控制台 → Agent 管理 → 生成注册令牌，然后在服务器上执行:
+按操作系统检测，没有通用文件部署。
 
-```bash
-# Linux
-curl -fsSL https://agent.topssl.cn/install | bash -s -- --token ct_reg_xxxxxx
+| 系统 | 架构 | 部署目标 |
+|------|------|----------|
+| Linux | x64、arm64 | 先找 Nginx（`/usr/sbin/nginx`、`/usr/bin/nginx`、`/usr/local/nginx/sbin/nginx`），没有再找 Apache（`/usr/sbin/apache2` 或 `/usr/sbin/httpd`） |
+| Windows | x64；Arm64 安装脚本会下载 `win-arm64` 包 | 只认 IIS（需要 `appcmd.exe`） |
 
-# Windows (PowerShell 管理员)
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-iex ((New-Object System.Net.WebClient).DownloadString('https://agent.topssl.cn/install.ps1'))
-Install-CertGuardAgent -Token ct_reg_xxxxxx
-```
+两者都没有时不能部署。macOS 只会在环境上报里带上系统类型，不能部署，也不能自动更新。
 
-## 手动安装
+服务名：Linux `topssl-certguard-agent`，Windows `TopSSLCertGuardAgent`。安装目录：`/opt/TopSSL-CertGuard-Agent` 与 `%ProgramFiles%\TopSSL-CertGuard-Agent`。
 
-1. 下载对应平台的二进制文件
-2. 执行注册:
+## 从 TOPSSL 控制台安装
 
-```bash
-# Linux
-./certguard-agent --token ct_reg_xxxxxx
+登录 [TOPSSL.CN](https://www.topssl.cn)，打开「服务器部署」，点击「安装新 Agent」。抽屉里的 Linux / Windows 命令已经带有一次性令牌，按系统原样复制到服务器执行。令牌只用一次，不要把真实令牌写进仓库。下面只保留命令形态，尖括号里的令牌必须来自控制台。
 
-# Windows
-certguard-agent.exe --token ct_reg_xxxxxx
-```
+仓库里的 `deploy/install.sh` 和 `deploy/install.ps1` 在不传 `--server` / `-Server` 时，默认平台地址是 `http://localhost:5003`。控制台给出的命令会带上 `https://www.topssl.cn`。
 
-3. 创建系统服务:
+Linux（root）：
 
 ```bash
-# Linux (systemd)
-sudo cp deploy/certguard-agent.service /etc/systemd/system/
-sudo systemctl enable --now certguard-agent
-
-# Windows (sc.exe 管理员)
-sc.exe create CertGuardAgent binPath="C:\Program Files\CertGuard\certguard-agent.exe"
-sc.exe start CertGuardAgent
+curl -fsSL https://www.topssl.cn/agent/install.sh | bash -s -- --token <一次性令牌> --server https://www.topssl.cn
 ```
 
-## 工作原理
+Windows（管理员 PowerShell）：
 
-```
-┌─────────────┐     心跳 + 拉取任务     ┌──────────────┐
-│  CertGuard   │ ◄────────────────────── │   Agent      │
-│   Platform   │ ──────────────────────► │  (你的服务器) │
-└─────────────┘     上报结果             └──────┬───────┘
-                                               │
-                                          ┌────▼────┐
-                                          │  Nginx  │
-                                          │  Apache │
-                                          │   IIS   │
-                                          └─────────┘
+```powershell
+powershell -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; iex ([System.Text.Encoding]::UTF8.GetString((New-Object System.Net.WebClient).DownloadData('https://www.topssl.cn/agent/install.ps1'))); Install-CertGuardAgent -Token <一次性令牌> -Server 'https://www.topssl.cn'"
 ```
 
-1. Agent 启动后自动检测本机安装的 Web 服务（Nginx → Apache → IIS → 文件模式）
-2. 首次运行使用一次性令牌注册，之后使用 HMAC 签名通信
-3. 每 60 秒发送心跳，同时拉取待执行任务
-4. 收到 deploy_cert 任务后：写入证书 → 重载 Web 服务 → 上报结果
-
-## 安全
-
-- **私钥不出服务器**: 所有密钥生成和存储完全在本地
-- **HMAC-SHA256 签名**: 每次 API 请求携带时间戳 + nonce + 签名
-- **防重放攻击**: nonce + 5 分钟时间窗口验证
-- **代码开源**: Apache 2.0 许可证，可审计
+脚本下载对应架构的程序，用令牌注册，并注册系统服务。手动安装、配置和卸载见文档站的[安装指南](https://certguard.topssl.cn/install/)与[操作指南](https://certguard.topssl.cn/ops/)。仓库内 Markdown 在 [docs/](./docs/README.md)。
 
 ## 构建
 
+需要 .NET 8 SDK。
+
 ```bash
-# 需要 .NET 8 SDK
 cd src/CertGuard.Agent
 
-# Linux x64
 dotnet publish -c Release -r linux-x64 --self-contained -o ../build/linux-x64
-
-# Linux arm64
 dotnet publish -c Release -r linux-arm64 --self-contained -o ../build/linux-arm64
-
-# Windows x64
 dotnet publish -c Release -r win-x64 --self-contained -o ../build/win-x64
 ```
 
+版本号以 `src/CertGuard.Agent/CertGuard.Agent.csproj` 的 `<Version>` 为准，当前是 1.1.28。
+
+## 文档
+
+| 地址 | 内容 |
+|------|------|
+| <https://certguard.topssl.cn> | 文档站：安装、操作、Nginx / Apache / IIS 教程 |
+| [docs/](./docs/README.md) | 仓库内中文文档 |
+| [website/](./website/README.md) | 文档站源码（VitePress） |
+
 ## 许可证
 
-Apache License 2.0 — 允许商业使用、修改和分发。
- 
- ## 文档体系
- 
- 本项目提供完整的中文文档，位于 [docs/](./docs/README.md) 目录：
- 
- | 章节 | 说明 |
- |------|------|
- | [概述](./docs/01-概述/README.md) | 项目介绍、为什么开源、安全架构 |
- | [快速入门](./docs/02-快速入门/README.md) | 30 秒上手体验 |
- | [安装指南](./docs/03-安装指南/README.md) | 各平台详细安装步骤 |
- | [操作指南](./docs/04-操作指南/README.md) | 命令行、配置、日志、维护 |
- | [实践教程](./docs/05-实践教程/README.md) | Nginx/Apache/IIS 真实场景 |
- | [常见问题](./docs/06-常见问题/README.md) | 高频问题与解决方案 |
- | [服务支持](./docs/07-服务支持/README.md) | 获取帮助与反馈 |
- | [开发指南](./docs/08-开发指南/README.md) | 构建、贡献、参与开源 |
+Apache License 2.0。
