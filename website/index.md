@@ -49,7 +49,7 @@ CertGuard Agent 是 [TOPSSL.CN](https://www.topssl.cn) 的 Agent 功能，安装
 - [购买证书](https://www.topssl.cn/ssl)：导航「证书价格」
 - [帮助文档](https://www.topssl.cn/docs)：导航「帮助文档」
 
-本文档当前在 https://certguard.apps.grok.bot ，即将使用 certguard.topssl.cn。
+本文档地址是 https://certguard.topssl.cn 。
 
 **证书怎么落地：** `deploy_cert` 必须同时带证书和私钥。Agent 把它们写到 Nginx、Apache 或 IIS 使用的位置，源码里没有本地生成密钥。没有 Web 服务器时，这次部署会失败。
 

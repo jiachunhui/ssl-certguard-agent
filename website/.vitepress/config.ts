@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, type HeadConfig } from 'vitepress'
 
 // 线上站点地址。canonical、sitemap、Open Graph 都指向这一处。
-const siteUrl = 'https://certguard.apps.grok.bot'
+const siteUrl = 'https://certguard.topssl.cn'
 
 const topsslUrl = 'https://www.topssl.cn'
 const topsslRegisterUrl = 'https://www.topssl.cn/login#register'
