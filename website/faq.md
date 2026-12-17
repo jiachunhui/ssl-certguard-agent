@@ -129,15 +129,6 @@ curl -fsSL https://www.topssl.cn/agent/install.sh | sudo bash -s -- \
 
  - Nginx 配置中引用了不存在的证书路径
  - Nginx 配置文件存在语法错误
-
- 解决：手动执行 `nginx -t` 查看具体错误信息。
-
- ### Q: 证书部署失败，Nginx 配置检查不通过？
-
- Agent 执行 `nginx -t` 验证配置。失败通常是因为：
-
- - Nginx 配置中引用了不存在的证书路径
- - Nginx 配置文件存在语法错误
  - 目标 Nginx 未编译 `--with-http_ssl_module`（自动创建 443 配置时会前置检测并直接跳过）
 
  解决：查看 Agent 日志中附带的 `nginx -t` 错误输出。**Agent 在修改配置前会先备份（`/etc/nginx/ssl/.backup/`），校验失败会自动回滚**，不会因为修改而影响现有服务。

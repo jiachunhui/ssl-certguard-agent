@@ -1,10 +1,123 @@
-import { defineConfig } from 'vitepress'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { defineConfig, type HeadConfig } from 'vitepress'
 
-// 站点基础 URL（部署后按实际域名修改，同时影响 canonical / sitemap / OG）
-const siteUrl = 'https://certguard.topssl.cn'
+// 线上站点地址。canonical、sitemap、Open Graph 都指向这一处。
+const siteUrl = 'https://certguard.apps.grok.bot'
 
 const seoDescription =
   'CertGuard Agent 是开源免费的 SSL 证书自动部署守护进程，配合 TOPSSL.CN 平台使用，自动完成 Nginx、Apache、IIS 的证书部署与续签，私钥不出服务器。'
+
+const sectionNames: Record<string, string> = {
+  guide: '指南',
+  install: '安装',
+  ops: '操作',
+  tutorial: '教程',
+  dev: '开发',
+}
+
+function routeOf(relativePath: string): string {
+  if (!relativePath || relativePath === 'index.md') return '/'
+  const withoutExt = relativePath.replace(/\.md$/, '')
+  if (withoutExt.endsWith('/index')) return `/${withoutExt.slice(0, -'index'.length)}`
+  return `/${withoutExt}`
+}
+
+function pageUrl(relativePath: string): string {
+  const route = routeOf(relativePath)
+  return route === '/' ? `${siteUrl}/` : `${siteUrl}${route}`
+}
+
+function plainText(markdown: string): string {
+  return markdown
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*]\([^)]*\)/g, '')
+    .replace(/\[([^\]]+)]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^\s*>\s?/gm, '')
+    .replace(/^\s*[-*+]\s+/gm, '')
+    .replace(/^\s*\d+\.\s+/gm, '')
+    .replace(/[`*_]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function loadFaq(): { question: string; answer: string }[] {
+  const faqPath = join(dirname(fileURLToPath(import.meta.url)), '../faq.md')
+  const raw = readFileSync(faqPath, 'utf8').replace(/^---[\s\S]*?---\s*/, '')
+  const body = raw
+    .split('\n')
+    .map((line) => (line.startsWith(' ') ? line.slice(1) : line))
+    .join('\n')
+  const matches = [...body.matchAll(/^### Q[:：]\s*(.+)$/gm)]
+  const seen = new Set<string>()
+  const items: { question: string; answer: string }[] = []
+
+  for (let i = 0; i < matches.length; i++) {
+    const question = matches[i][1].trim()
+    if (seen.has(question)) continue
+    seen.add(question)
+    const start = (matches[i].index ?? 0) + matches[i][0].length
+    const end = i + 1 < matches.length ? (matches[i + 1].index ?? body.length) : body.length
+    const chunk = body.slice(start, end).split(/\n## /)[0]
+    const answer = plainText(chunk).slice(0, 360)
+    if (answer) items.push({ question, answer })
+  }
+  return items
+}
+
+function breadcrumb(relativePath: string, title: string) {
+  const route = routeOf(relativePath)
+  const crumbs: { name: string; item: string }[] = [{ name: '首页', item: `${siteUrl}/` }]
+  const section = route.split('/').filter(Boolean)[0]
+  if (section && sectionNames[section] && route !== `/${section}/`) {
+    crumbs.push({ name: sectionNames[section], item: `${siteUrl}/${section}/` })
+  }
+  if (route !== '/') crumbs.push({ name: title, item: pageUrl(relativePath) })
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.name,
+      item: crumb.item,
+    })),
+  }
+}
+
+const quickstartHowTo = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: '安装并启动 CertGuard Agent',
+  description: '获取一次性注册令牌，在 Linux 或 Windows 上一键安装，并确认服务已运行。',
+  step: [
+    {
+      '@type': 'HowToStep',
+      position: 1,
+      name: '获取注册令牌',
+      text: '登录 TOPSSL.CN 控制台，进入 Agent 管理，注册 Agent 并生成一次性令牌。',
+    },
+    {
+      '@type': 'HowToStep',
+      position: 2,
+      name: '一键安装',
+      text: 'Linux 以 root 执行安装脚本；Windows 以管理员身份在 PowerShell 中执行安装命令。把命令里的令牌换成刚生成的令牌。',
+    },
+    {
+      '@type': 'HowToStep',
+      position: 3,
+      name: '验证运行状态',
+      text: 'Linux 执行 systemctl status topssl-certguard-agent，Windows 执行 Get-Service TopSSLCertGuardAgent，确认服务处于运行中。',
+    },
+  ],
+}
+
+function jsonLd(data: unknown): HeadConfig {
+  return ['script', { type: 'application/ld+json' }, JSON.stringify(data)]
+}
 
 export default defineConfig({
   lang: 'zh-CN',
@@ -12,37 +125,16 @@ export default defineConfig({
   titleTemplate: ':title - SSL 证书自动部署守护进程',
   description: seoDescription,
 
-  // ============ SEO：全站 head 注入 ============
   head: [
-    // 基础 SEO
-    ['meta', { name: 'keywords', content: 'SSL证书自动部署,证书自动续签,证书自动更新,CertGuard Agent,证书管理工具,Nginx证书部署,Apache证书部署,IIS证书部署,https证书,通配符证书,TLS证书,TOPSSL' }],
     ['meta', { name: 'author', content: 'TOPSSL.CN' }],
     ['meta', { name: 'robots', content: 'index, follow' }],
     ['meta', { name: 'theme-color', content: '#2563eb' }],
-
-    // Canonical（防重复收录，指向主域名）
-    ['link', { rel: 'canonical', href: siteUrl }],
-
-    // 站点图标
     ['link', { rel: 'icon', href: '/logo.svg', type: 'image/svg+xml' }],
     ['link', { rel: 'apple-touch-icon', href: '/logo.svg' }],
-
-    // Open Graph（微信 / Facebook / 搜索引擎社交摘要）
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'CertGuard Agent' }],
-    ['meta', { property: 'og:title', content: 'CertGuard Agent - SSL 证书自动部署守护进程' }],
-    ['meta', { property: 'og:description', content: seoDescription }],
-    ['meta', { property: 'og:url', content: siteUrl }],
-    ['meta', { property: 'og:image', content: siteUrl + '/og-cover.png' }],
     ['meta', { property: 'og:locale', content: 'zh_CN' }],
-
-    // Twitter Card
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:title', content: 'CertGuard Agent - SSL 证书自动部署守护进程' }],
-    ['meta', { name: 'twitter:description', content: seoDescription }],
-    ['meta', { name: 'twitter:image', content: siteUrl + '/og-cover.png' }],
-
-    // 结构化数据：软件应用（JSON-LD），提升搜索引擎富摘要展示
     [
       'script',
       { type: 'application/ld+json' },
@@ -61,18 +153,73 @@ export default defineConfig({
         publisher: { '@type': 'Organization', name: 'TOPSSL.CN', url: 'https://topssl.cn' },
       }),
     ],
+    [
+      'script',
+      { type: 'application/ld+json' },
+      JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'CertGuard Agent',
+        url: siteUrl,
+        inLanguage: 'zh-CN',
+        description: seoDescription,
+        publisher: { '@type': 'Organization', name: 'TOPSSL.CN', url: 'https://topssl.cn' },
+      }),
+    ],
   ],
 
-  // ============ SEO：sitemap 自动生成 ============
+  transformHead({ pageData, title, description }) {
+    if (pageData.isNotFound || !pageData.relativePath) return
+    const url = pageUrl(pageData.relativePath)
+    const pageTitle = title || 'CertGuard Agent'
+    const pageDescription = description || seoDescription
+    const image = `${siteUrl}/og-cover.png`
+    const heads: HeadConfig[] = [
+      ['link', { rel: 'canonical', href: url }],
+      ['meta', { property: 'og:title', content: pageTitle }],
+      ['meta', { property: 'og:description', content: pageDescription }],
+      ['meta', { property: 'og:url', content: url }],
+      ['meta', { property: 'og:image', content: image }],
+      ['meta', { name: 'twitter:title', content: pageTitle }],
+      ['meta', { name: 'twitter:description', content: pageDescription }],
+      ['meta', { name: 'twitter:image', content: image }],
+      jsonLd({
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: pageTitle,
+        description: pageDescription,
+        url,
+        inLanguage: 'zh-CN',
+        isPartOf: { '@type': 'WebSite', name: 'CertGuard Agent', url: `${siteUrl}/` },
+      }),
+      jsonLd(breadcrumb(pageData.relativePath, pageData.title || pageTitle)),
+    ]
+
+    if (pageData.relativePath === 'faq.md') {
+      heads.push(
+        jsonLd({
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          url,
+          mainEntity: loadFaq().map((item) => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: { '@type': 'Answer', text: item.answer },
+          })),
+        }),
+      )
+    }
+
+    if (pageData.relativePath === 'quickstart.md') heads.push(jsonLd(quickstartHowTo))
+    return heads
+  },
+
   sitemap: {
     hostname: siteUrl,
   },
 
-  // 清理 URL 里的 .html 后缀，输出纯路径（/quickstart 而非 /quickstart.html）
   cleanUrls: true,
   lastUpdated: true,
-
-  // 排除不作为页面的 markdown（如开发者说明 README.md）
   srcExclude: ['README.md'],
 
   markdown: {
@@ -84,19 +231,24 @@ export default defineConfig({
     logo: '/logo.svg',
     siteTitle: 'CertGuard Agent',
 
-    // 顶部导航
     nav: [
       { text: '首页', link: '/' },
       { text: '指南', link: '/guide/', activeMatch: '/guide/' },
-      { text: '快速入门', link: '/quickstart' },
-      { text: '安装', link: '/install/', activeMatch: '/install/' },
-      { text: '操作', link: '/ops/', activeMatch: '/ops/' },
-      { text: '教程', link: '/tutorial/', activeMatch: '/tutorial/' },
-      { text: 'FAQ', link: '/faq' },
+      {
+        text: '文档',
+        activeMatch: '^/(quickstart|install|ops|tutorial|faq)',
+        items: [
+          { text: '快速入门', link: '/quickstart' },
+          { text: '安装', link: '/install/' },
+          { text: '操作', link: '/ops/' },
+          { text: '教程', link: '/tutorial/' },
+          { text: '常见问题', link: '/faq' },
+        ],
+      },
       { text: '开发', link: '/dev/', activeMatch: '/dev/' },
+      { text: '支持', link: '/support' },
     ],
 
-    // 侧边栏
     sidebar: {
       '/guide/': [
         {
@@ -156,15 +308,13 @@ export default defineConfig({
       ],
     },
 
-    // 页脚
     footer: {
       message: 'Apache License 2.0 开源 · 私钥不出服务器 · 证书永不过期',
       copyright: 'Copyright © 2026 TOPSSL.CN · <a href="https://github.com/jiachunhui/ssl-certguard-agent">GitHub</a>',
     },
 
-    // 文档增强
     editLink: {
-      pattern: 'https://github.com/jiachunhui/ssl-certguard-agent/edit/main/docs/:path',
+      pattern: 'https://github.com/jiachunhui/ssl-certguard-agent/edit/main/website/:path',
       text: '在 GitHub 上编辑此页',
     },
     lastUpdated: {
@@ -178,7 +328,6 @@ export default defineConfig({
     returnToTopLabel: '回到顶部',
     externalLinkIcon: true,
 
-    // 站内搜索（SSG 输出索引，离线可用，利于本地检索体验）
     search: {
       provider: 'local',
       options: {

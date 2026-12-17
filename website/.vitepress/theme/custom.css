@@ -20,9 +20,37 @@
   --vp-custom-block-tip-text: #2563eb;
 }
 
-/* 首页 hero 名称字体 */
-.vp-hero-name {
-  font-weight: 700;
+/* 首页标题按整句换行，避免「进程」单独落在一行 */
+.VPHero .name,
+.VPHero .text,
+.VPHero .tagline {
+  text-wrap: balance;
+}
+
+.VPHero .tagline {
+  line-height: 1.6;
+}
+
+.VPHero .text {
+  letter-spacing: -0.02em;
+}
+
+/* 特性卡片正文更易读，并避免卡片高低不齐 */
+.VPFeature {
+  height: 100%;
+}
+
+.VPFeature .details {
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.vp-doc {
+  line-height: 1.75;
+}
+
+.vp-doc h2 {
+  scroll-margin-top: 80px;
 }
 
 /* 首页特征卡片 hover 提升 */
@@ -43,9 +71,21 @@
   --vp-c-brand-soft: rgba(96, 165, 250, 0.16);
 }
 
-/* 表格优化 */
+/* 窄屏表格横向滚动，而不是把页面撑出屏幕 */
 .vp-doc table {
+  display: block;
   width: 100%;
-  display: table;
+  overflow-x: auto;
   border-collapse: collapse;
+}
+
+@media (max-width: 640px) {
+  .VPHero .text {
+    font-size: 30px;
+    line-height: 1.25;
+  }
+
+  .VPHero .actions {
+    justify-content: center;
+  }
 }
