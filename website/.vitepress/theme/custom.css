@@ -20,6 +20,37 @@
   --vp-custom-block-tip-text: #2563eb;
 }
 
+/* 页头标明这是 TOPSSL 的 Agent，不另开站 */
+.VPNavBarTitle .topssl-mark {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.VPFooter a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .VPNavBarTitle .title {
+    font-size: 14px;
+  }
+
+  .VPNavBarTitle .topssl-mark {
+    margin-left: 6px;
+    padding: 1px 6px;
+    font-size: 11px;
+  }
+}
+
 /* 首页标题按整句换行，避免「进程」单独落在一行 */
 .VPHero .name,
 .VPHero .text,

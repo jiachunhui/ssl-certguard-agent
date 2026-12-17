@@ -6,8 +6,10 @@ import { defineConfig, type HeadConfig } from 'vitepress'
 // 线上站点地址。canonical、sitemap、Open Graph 都指向这一处。
 const siteUrl = 'https://certguard.apps.grok.bot'
 
+const topsslUrl = 'https://topssl.cn'
+
 const seoDescription =
-  'CertGuard Agent 是开源免费的 SSL 证书自动部署守护进程，配合 TOPSSL.CN 平台使用，自动完成 Nginx、Apache、IIS 的证书部署与续签，私钥不出服务器。'
+  'CertGuard Agent 是 TOPSSL.CN（topssl.cn）的 Agent 功能，开源免费，在服务器上自动完成 Nginx、Apache、IIS 的证书部署与续签，私钥不出服务器。'
 
 const sectionNames: Record<string, string> = {
   guide: '指南',
@@ -122,7 +124,7 @@ function jsonLd(data: unknown): HeadConfig {
 export default defineConfig({
   lang: 'zh-CN',
   title: 'CertGuard Agent',
-  titleTemplate: ':title - SSL 证书自动部署守护进程',
+  titleTemplate: ':title - TOPSSL 的 Agent',
   description: seoDescription,
 
   head: [
@@ -132,7 +134,7 @@ export default defineConfig({
     ['link', { rel: 'icon', href: '/logo.svg', type: 'image/svg+xml' }],
     ['link', { rel: 'apple-touch-icon', href: '/logo.svg' }],
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:site_name', content: 'CertGuard Agent' }],
+    ['meta', { property: 'og:site_name', content: 'CertGuard Agent（TOPSSL 的 Agent）' }],
     ['meta', { property: 'og:locale', content: 'zh_CN' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     [
@@ -142,7 +144,7 @@ export default defineConfig({
         '@context': 'https://schema.org',
         '@type': 'SoftwareApplication',
         name: 'CertGuard Agent',
-        alternateName: 'CertGuard',
+        alternateName: 'TOPSSL Agent',
         description: seoDescription,
         applicationCategory: 'DeveloperApplication',
         operatingSystem: 'Linux, Windows',
@@ -150,7 +152,9 @@ export default defineConfig({
         url: siteUrl,
         inLanguage: 'zh-CN',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
-        publisher: { '@type': 'Organization', name: 'TOPSSL.CN', url: 'https://topssl.cn' },
+        brand: { '@type': 'Brand', name: 'TOPSSL.CN' },
+        isPartOf: { '@type': 'WebSite', name: 'TOPSSL.CN', url: topsslUrl },
+        publisher: { '@type': 'Organization', name: 'TOPSSL.CN', url: topsslUrl },
       }),
     ],
     [
@@ -160,10 +164,11 @@ export default defineConfig({
         '@context': 'https://schema.org',
         '@type': 'WebSite',
         name: 'CertGuard Agent',
+        alternateName: 'TOPSSL 的 Agent',
         url: siteUrl,
         inLanguage: 'zh-CN',
         description: seoDescription,
-        publisher: { '@type': 'Organization', name: 'TOPSSL.CN', url: 'https://topssl.cn' },
+        publisher: { '@type': 'Organization', name: 'TOPSSL.CN', url: topsslUrl },
       }),
     ],
   ],
@@ -229,7 +234,7 @@ export default defineConfig({
 
   themeConfig: {
     logo: '/logo.svg',
-    siteTitle: 'CertGuard Agent',
+    siteTitle: 'CertGuard Agent<span class="topssl-mark">TOPSSL 的 Agent</span>',
 
     nav: [
       { text: '首页', link: '/' },
@@ -247,6 +252,14 @@ export default defineConfig({
       },
       { text: '开发', link: '/dev/', activeMatch: '/dev/' },
       { text: '支持', link: '/support' },
+      {
+        text: 'TOPSSL',
+        items: [
+          { text: '注册（从首页进入）', link: topsslUrl },
+          { text: '购买（从首页进入）', link: topsslUrl },
+          { text: '平台文档（从首页进入）', link: topsslUrl },
+        ],
+      },
     ],
 
     sidebar: {
@@ -309,8 +322,10 @@ export default defineConfig({
     },
 
     footer: {
-      message: 'Apache License 2.0 开源 · 私钥不出服务器 · 证书永不过期',
-      copyright: 'Copyright © 2026 TOPSSL.CN · <a href="https://github.com/jiachunhui/ssl-certguard-agent">GitHub</a>',
+      message:
+        'CertGuard Agent 是 <a href="https://topssl.cn">TOPSSL.CN</a> 的 Agent · 私钥不出服务器 · Apache License 2.0',
+      copyright:
+        '<a href="https://topssl.cn">注册</a>、<a href="https://topssl.cn">购买</a>、<a href="https://topssl.cn">平台文档</a>均从 topssl.cn 首页进入 · 即将使用 certguard.topssl.cn · <a href="https://github.com/jiachunhui/ssl-certguard-agent">GitHub</a>',
     },
 
     editLink: {

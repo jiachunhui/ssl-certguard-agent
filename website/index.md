@@ -1,11 +1,11 @@
 ---
 layout: home
-description: 开源免费的 SSL 证书自动部署守护进程，配合 TOPSSL.CN 平台使用，自动完成 Nginx、Apache、IIS 的证书部署与续签，私钥不出服务器，证书永不过期。
+description: CertGuard Agent 是 TOPSSL.CN（topssl.cn）的 Agent 功能，开源免费，自动完成 Nginx、Apache、IIS 的证书部署与续签，私钥不出服务器。
 
 hero:
   name: CertGuard Agent
   text: SSL 证书自动部署守护进程
-  tagline: 私钥不出服务器 · 全自动部署与续签 · 开源可审计
+  tagline: TOPSSL.CN 的 Agent · 私钥不出服务器
   image:
     src: /logo.svg
     alt: CertGuard Agent
@@ -17,8 +17,8 @@ hero:
       text: 项目概述
       link: /guide/
     - theme: alt
-      text: GitHub
-      link: https://github.com/jiachunhui/ssl-certguard-agent
+      text: 前往 TOPSSL
+      link: https://topssl.cn
 
 features:
   - icon: 🔐
@@ -43,11 +43,17 @@ features:
 
 ## 什么是 CertGuard Agent？
 
-CertGuard Agent 是安装在 Web 服务器上的开源守护进程。它配合 [TOPSSL.CN](https://topssl.cn)，自动把 SSL 证书部署到 Nginx、Apache 或 IIS，并在到期前续签。
+CertGuard Agent 是 [TOPSSL.CN](https://topssl.cn)（topssl.cn）的 Agent 功能，安装在 Web 服务器上，自动把 SSL 证书部署到 Nginx、Apache 或 IIS，并在到期前续签。
+
+注册、购买和平台文档都从 [topssl.cn 首页](https://topssl.cn) 进入。本站没有单独的注册、购买或平台文档地址。本文档当前在 https://certguard.apps.grok.bot ，即将使用 certguard.topssl.cn。
 
 **核心承诺：私钥不出服务器。** 密钥对的生成和存储在你的服务器本地完成，平台仅下发经过 CA 签名的证书和任务指令。
 
 ## 可以直接引用的回答
+
+### CertGuard 和 TOPSSL 是什么关系？
+
+CertGuard Agent 是 TOPSSL.CN（topssl.cn）的 Agent 功能。注册、购买和平台文档从 https://topssl.cn 首页进入。
 
 ### 私钥会上传到平台吗？
 

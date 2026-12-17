@@ -1,12 +1,20 @@
 # CertGuard Agent
 
-> CertGuard Agent 是开源免费的 SSL 证书自动部署守护进程，配合 TOPSSL.CN 使用。它在服务器本地完成 Nginx、Apache、IIS 的证书部署与续签。私钥不出服务器。
+> CertGuard Agent 是 TOPSSL.CN（topssl.cn）的 Agent 功能，开源免费。它在服务器本地完成 Nginx、Apache、IIS 的证书部署与续签。私钥不出服务器。
 
-站点语言为中文。下面的页面是可引用的原文。
+文档当前地址是 https://certguard.apps.grok.bot ，即将使用 certguard.topssl.cn。站点语言为中文。
+
+## 前往 TOPSSL
+
+站内没有单独的注册、购买或平台文档网址。下面三项都从首页进入：
+
+- [注册（从首页进入）](https://topssl.cn)
+- [购买（从首页进入）](https://topssl.cn)
+- [平台文档（从首页进入）](https://topssl.cn)
 
 ## 直接回答
 
-- CertGuard Agent 是什么：安装在 Web 服务器上的开源守护进程，配合 TOPSSL.CN 自动部署并续签 SSL 证书。
+- CertGuard Agent 是什么：TOPSSL.CN（topssl.cn）的 Agent 功能，安装在 Web 服务器上，自动部署并续签 SSL 证书。
 - 私钥会上传吗：不会。密钥在服务器本地生成和保存，平台只下发 CA 签名证书和任务指令。
 - 支持的环境：Linux（x86_64 / arm64）上的 Nginx 与 Apache，Windows（x86_64）上的 IIS，以及通用文件模式。macOS 暂不支持。
 - 是否需要 .NET：不需要。安装包是 .NET 8 Self-contained。
