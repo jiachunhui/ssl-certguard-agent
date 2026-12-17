@@ -18,7 +18,7 @@ hero:
       link: /guide/
     - theme: alt
       text: 前往 TOPSSL
-      link: https://topssl.cn
+      link: https://www.topssl.cn
 
 features:
   - icon: 🔐
@@ -43,9 +43,13 @@ features:
 
 ## 什么是 CertGuard Agent？
 
-CertGuard Agent 是 [TOPSSL.CN](https://topssl.cn)（topssl.cn）的 Agent 功能，安装在 Web 服务器上，自动把 SSL 证书部署到 Nginx、Apache 或 IIS，并在到期前续签。
+CertGuard Agent 是 [TOPSSL.CN](https://www.topssl.cn) 的 Agent 功能，安装在 Web 服务器上，自动把 SSL 证书部署到 Nginx、Apache 或 IIS，并在到期前续签。
 
-注册、购买和平台文档都从 [topssl.cn 首页](https://topssl.cn) 进入。本站没有单独的注册、购买或平台文档地址。本文档当前在 https://certguard.apps.grok.bot ，即将使用 certguard.topssl.cn。
+- [注册](https://www.topssl.cn/login#register)：导航「注册」，打开登录页的注册表单
+- [购买证书](https://www.topssl.cn/ssl)：导航「证书价格」
+- [帮助文档](https://www.topssl.cn/docs)：导航「帮助文档」
+
+本文档当前在 https://certguard.apps.grok.bot ，即将使用 certguard.topssl.cn。
 
 **核心承诺：私钥不出服务器。** 密钥对的生成和存储在你的服务器本地完成，平台仅下发经过 CA 签名的证书和任务指令。
 
@@ -53,7 +57,7 @@ CertGuard Agent 是 [TOPSSL.CN](https://topssl.cn)（topssl.cn）的 Agent 功�
 
 ### CertGuard 和 TOPSSL 是什么关系？
 
-CertGuard Agent 是 TOPSSL.CN（topssl.cn）的 Agent 功能。注册、购买和平台文档从 https://topssl.cn 首页进入。
+CertGuard Agent 是 TOPSSL.CN 的 Agent 功能。注册在 https://www.topssl.cn/login#register ，购买证书在 https://www.topssl.cn/ssl ，帮助文档在 https://www.topssl.cn/docs 。
 
 ### 私钥会上传到平台吗？
 

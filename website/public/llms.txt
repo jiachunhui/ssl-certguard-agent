@@ -6,11 +6,11 @@
 
 ## 前往 TOPSSL
 
-站内没有单独的注册、购买或平台文档网址。下面三项都从首页进入：
+这三个地址是在 https://www.topssl.cn 导航里打开过的栏目：
 
-- [注册（从首页进入）](https://topssl.cn)
-- [购买（从首页进入）](https://topssl.cn)
-- [平台文档（从首页进入）](https://topssl.cn)
+- [注册](https://www.topssl.cn/login#register)：导航「注册」，登录页的注册表单
+- [购买证书](https://www.topssl.cn/ssl)：导航「证书价格」
+- [帮助文档](https://www.topssl.cn/docs)：导航「帮助文档」
 
 ## 直接回答
 

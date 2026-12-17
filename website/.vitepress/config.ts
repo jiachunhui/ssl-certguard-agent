@@ -6,7 +6,10 @@ import { defineConfig, type HeadConfig } from 'vitepress'
 // 线上站点地址。canonical、sitemap、Open Graph 都指向这一处。
 const siteUrl = 'https://certguard.apps.grok.bot'
 
-const topsslUrl = 'https://topssl.cn'
+const topsslUrl = 'https://www.topssl.cn'
+const topsslRegisterUrl = 'https://www.topssl.cn/login#register'
+const topsslBuyUrl = 'https://www.topssl.cn/ssl'
+const topsslDocsUrl = 'https://www.topssl.cn/docs'
 
 const seoDescription =
   'CertGuard Agent 是 TOPSSL.CN（topssl.cn）的 Agent 功能，开源免费，在服务器上自动完成 Nginx、Apache、IIS 的证书部署与续签，私钥不出服务器。'
@@ -255,9 +258,9 @@ export default defineConfig({
       {
         text: 'TOPSSL',
         items: [
-          { text: '注册（从首页进入）', link: topsslUrl },
-          { text: '购买（从首页进入）', link: topsslUrl },
-          { text: '平台文档（从首页进入）', link: topsslUrl },
+          { text: '注册', link: topsslRegisterUrl },
+          { text: '购买证书', link: topsslBuyUrl },
+          { text: '帮助文档', link: topsslDocsUrl },
         ],
       },
     ],
@@ -323,9 +326,9 @@ export default defineConfig({
 
     footer: {
       message:
-        'CertGuard Agent 是 <a href="https://topssl.cn">TOPSSL.CN</a> 的 Agent · 私钥不出服务器 · Apache License 2.0',
+        'CertGuard Agent 是 <a href="https://www.topssl.cn">TOPSSL.CN</a> 的 Agent · 私钥不出服务器 · Apache License 2.0',
       copyright:
-        '<a href="https://topssl.cn">注册</a>、<a href="https://topssl.cn">购买</a>、<a href="https://topssl.cn">平台文档</a>均从 topssl.cn 首页进入 · 即将使用 certguard.topssl.cn · <a href="https://github.com/jiachunhui/ssl-certguard-agent">GitHub</a>',
+        '<a href="https://www.topssl.cn/login#register">注册</a> · <a href="https://www.topssl.cn/ssl">购买证书</a> · <a href="https://www.topssl.cn/docs">帮助文档</a> · 即将使用 certguard.topssl.cn · <a href="https://github.com/jiachunhui/ssl-certguard-agent">GitHub</a>',
     },
 
     editLink: {
