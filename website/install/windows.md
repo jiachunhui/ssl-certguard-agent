@@ -1,82 +1,40 @@
 ---
-title: Windows 手动安装
-description: CertGuard Agent Windows 手动安装教程：下载二进制、注册 Agent、创建 Windows 服务。
+title: Windows 安装
+description: 在 TOPSSL 控制台「服务器部署」中点击「安装新 Agent」，把带一次性令牌的 Windows 命令复制到服务器执行。
 ---
 
- # Windows 手动安装
+# Windows 安装
 
- > 适用于自定义安装路径或需要精细控制的场景
+安装必须使用控制台生成的一次性令牌。不带令牌的手动安装无法完成注册。
 
- ## 下载二进制文件
+## 从控制台复制命令
 
- 从 GitHub Releases 或 TOPSSL.CN 下载 Windows 二进制包：
+1. 登录 [TOPSSL.CN](https://topssl.cn)，打开「服务器部署」。
+2. 点击「安装新 Agent」。
+3. 复制抽屉中的 **Windows Server / IIS** 命令，在服务器上以管理员身份打开 PowerShell 执行。
 
- ```powershell
- Invoke-WebRequest -Uri https://agent.topssl.cn/download/certguard-agent-win-x64.zip -OutFile certguard-agent-win-x64.zip
- ```
+命令形态如下。令牌只出现在控制台给出的命令里，请整段复制，不要手写，也不要复用旧令牌：
 
- 解压到安装目录（例如 `C:\Program Files\CertGuard`）：
+```powershell
+powershell -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; iex ([System.Text.Encoding]::UTF8.GetString((New-Object System.Net.WebClient).DownloadData('https://www.topssl.cn/agent/install.ps1'))); Install-CertGuardAgent -Token <一次性令牌> -Server 'https://www.topssl.cn'"
+```
 
- ```powershell
- Expand-Archive -Path certguard-agent-win-x64.zip -DestinationPath "C:\Program Files\CertGuard"
- ```
+ 令牌一次性有效。过期或已经用过之后，回到「安装新 Agent」重新生成，不要复用旧命令。
 
- ## 可选：添加 PATH 环境变量
+ 控制台命令里的 `-Server` 是 `https://www.topssl.cn`。不改目录时，安装目录是 `%ProgramFiles%\TopSSL-CertGuard-Agent`，数据目录是 `%ProgramData%\TopSSL-CertGuard-Agent`。`-KeepIdentity` 用于保留现有身份再装。
 
- 将安装目录添加到系统 PATH，方便直接调用命令：
+## 验证
 
- ```powershell
- [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "Machine") + ";C:\Program Files\CertGuard", "Machine")
- ```
+```powershell
+Get-Service TopSSLCertGuardAgent
+```
 
- ## 注册 Agent
+`Status` 为 `Running` 后，回到控制台确认该 Agent 为在线，再绑定证书。
 
- 以管理员身份打开 PowerShell，执行注册：
+日志：
 
- ```powershell
- & "C:\Program Files\CertGuard\certguard-agent.exe" --token ct_reg_xxxxxx --register-only
- ```
+```powershell
+Get-Content "$env:ProgramData\TopSSL-CertGuard-Agent\logs\certguard-agent-*.log" -Tail 50
+```
 
- 执行后会在 `%ProgramData%\TopSSL-CertGuard-Agent\` 下生成 `agent.json` 配置文件。
-
- ## 创建 Windows 服务
-
- ```powershell
- sc.exe create TopSSLCertGuardAgent binPath="C:\Program Files\CertGuard\certguard-agent.exe" start=auto
- sc.exe start TopSSLCertGuardAgent
- ```
-
- 或使用 PowerShell：
-
- ```powershell
- New-Service -Name TopSSLCertGuardAgent -BinaryPathName "C:\Program Files\CertGuard\certguard-agent.exe" -StartupType Automatic
- Start-Service TopSSLCertGuardAgent
- ```
-
- ## 验证安装
-
- ```powershell
- Get-Service TopSSLCertGuardAgent
- ```
-
- 确认 `Status` 为 `Running`。
-
- ## 查看 Windows 事件日志
-
- Agent 通过 Windows 服务方式运行，日志可查看：
-
- ```powershell
- Get-Content "$env:ProgramData\TopSSL-CertGuard-Agent\logs\certguard-agent-*.log" -Tail 50
- ```
-
- ## 配置自定义 API 地址
-
- 如果使用自建平台，需要指定 API 地址：
-
- ```powershell
- & "C:\Program Files\CertGuard\certguard-agent.exe" --server https://your-platform.com --token ct_reg_xxxxxx --register-only
- ```
-
- 或编辑配置文件 `%ProgramData%\TopSSL-CertGuard-Agent\agent.json`，修改 `api_base_url` 字段。
-
- > 详情查看 **[配置文件说明](/ops/config)** 了解更多配置项。
+> 安装后的配置见 **[配置文件说明](/ops/config)**。

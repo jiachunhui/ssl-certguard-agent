@@ -1,6 +1,6 @@
 ---
 title: 安全架构
-description: CertGuard Agent 安全架构：HMAC-SHA256 签名、防重放攻击、私钥本地化、配置校验与回滚、审计日志。
+description: CertGuard Agent 的签名、部署任务中的私钥、配置校验与回滚、自动更新和卸载。以当前源码为准。
 ---
 
  # 安全架构
@@ -12,7 +12,7 @@ description: CertGuard Agent 安全架构：HMAC-SHA256 签名、防重放攻击
  CertGuard Agent 的安全设计遵循以下核心原则：
 
  1. **最小权限** — Agent 只做一件事：部署证书，不做多余操作
- 2. **私钥本地化** — 私钥始终在用户服务器上生成和存储
+ 2. **私钥随部署任务下发** — Agent 不生成密钥，`deploy_cert` 必须带 `key_pem`
  3. **通信加密与认证** — 所有 API 请求携带 HMAC-SHA256 签名
  4. **防重放** — 每个请求携带唯一 nonce 和时间戳
  5. **可审计** — 完整日志记录，所有操作可追溯
@@ -39,24 +39,26 @@ description: CertGuard Agent 安全架构：HMAC-SHA256 签名、防重放攻击
 
  ### 防重放攻击
 
-- 每个请求的 **nonce 唯一**：16 字节加密随机数，几乎不可能重复
-- **5 分钟时间窗口**：平台端验证时间戳是否在允许范围内
-- 平台端对已使用的 nonce 进行记录，防止同一请求重复提交
+- 每个请求带一个 nonce：16 字节随机数的十六进制
+- 同时带 Unix 时间戳（秒）
+- Agent 自己不检查时间窗口，也不记录已经用过的 nonce
 
  ### 注册安全
 
 - 首次注册使用**一次性注册令牌**，注册成功后即失效
 - 注册成功后平台返回 `agent_id` + `secret`，后续通信全部使用 HMAC 签名
-- 注册令牌可通过 `--update-secret` 命令轮换
+- `--update-secret` 只替换本地 `agent.json` 里的 `agent_secret`，然后退出。它不轮换注册令牌，也不自动重启服务
 
  ## 数据安全
 
  ### 私钥保护
 
-- 私钥在服务器本地通过 PEM 文件存储
-- Linux 上私钥文件权限自动设置为 `600`（仅属主可读写）
-- 平台**不存储**任何私钥，只下发 CA 签名证书
-- 私钥文件存储在 Agent 数据目录下，与其他文件隔离
+- 部署任务必须带 `cert_pem` 和 `key_pem`。缺任何一段，任务失败
+- Agent 不在本地生成密钥
+- Linux 上写出的私钥权限是 `600`
+- Nginx 私钥在 `/etc/nginx/ssl/<主域名>/privkey.pem`
+- Apache 私钥在 `/etc/httpd/ssl/<主域名>/private.key` 或 `/etc/apache2/ssl/<主域名>/private.key`
+- 私钥不写在 Agent 数据目录里
 
  ### 配置文件保护
 
@@ -80,17 +82,19 @@ description: CertGuard Agent 安全架构：HMAC-SHA256 签名、防重放攻击
 
  ## 自动更新安全
 
-- Agent 通过心跳检测平台端的最新版本号
-- 更新包通过 HTTPS 下载，确保传输安全
-- 下载后校验解压，替换二进制前先备份旧版本
-- 更新过程通过独立脚本执行，主进程先退出，更新脚本完成后重新启动服务
+- 心跳只比较响应里的 `latest_version`
+- 自动更新的地址是 `{ApiBaseUrl}/agent/certguard-agent-{架构}.{扩展名}`。架构包括 linux-x64、linux-arm64、win-x64、win-arm64。Linux 用 `.tar.gz`，Windows 用 `.zip`
+- 下载协议取决于这个地址本身，源码没有强制改成 HTTPS
+- 自动更新会写独立脚本，主进程退出后由脚本重启服务
+- 命令行 `--update <url>` 只把文件当 zip 解压，然后提示手动重启，自己不重启
 
  ## 卸载安全
 
-- 卸载时先停止服务，再从平台注销 Agent 身份
-- 可选择保留或清除数据目录
-- Windows 下自动清理 PATH 环境变量
-- 使用防删除批处理脚本处理正在运行的可执行文件
+- 命令行 `certguard-agent --uninstall` 会停服务。Windows 上还会删除服务并清理 PATH。它不调用平台注销
+- 只有任务 `uninstall_agent` 会先 `POST /api/agent/unregister`
+- `--keep-data` 保留数据目录
+- Linux 上命令行卸载执行 `systemctl stop` 和 `disable`，不删除 unit 文件
+- Windows 用批处理删掉仍在运行的可执行文件
 
  ## 审计日志
 

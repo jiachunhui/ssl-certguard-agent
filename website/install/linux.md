@@ -1,95 +1,35 @@
 ---
-title: Linux 手动安装
-description: CertGuard Agent Linux 手动安装教程：下载二进制、注册 Agent、创建 Systemd 服务、离线安装。
+title: Linux 安装
+description: 在 TOPSSL 控制台「服务器部署」中点击「安装新 Agent」，把带一次性令牌的 Linux 命令复制到服务器执行。
 ---
 
- # Linux 手动安装
+# Linux 安装
 
- > 适用于自定义安装路径、离线环境或无 root 权限的场景
+安装必须使用控制台生成的一次性令牌。不带令牌的手动安装无法完成注册。
 
- ## 下载二进制文件
+## 从控制台复制命令
 
- 从 GitHub Releases 或 TOPSSL.CN 下载对应架构的二进制包：
+1. 登录 [TOPSSL.CN](https://topssl.cn)，打开「服务器部署」。
+2. 点击「安装新 Agent」。
+3. 复制抽屉中的 **Linux** 命令，到服务器上以 root 执行。
 
- ```bash
-# x86_64
-wget https://agent.topssl.cn/download/certguard-agent-linux-x64.zip
+命令形态如下。令牌只出现在控制台给出的命令里，请整段复制，不要手写，也不要复用旧令牌：
 
-# ARM64（如树莓派、AWS Graviton）
-wget https://agent.topssl.cn/download/certguard-agent-linux-arm64.zip
+```bash
+curl -fsSL https://www.topssl.cn/agent/install.sh | bash -s -- --token <一次性令牌> --server https://www.topssl.cn
 ```
 
- 解压：
+ 令牌一次性有效。过期或已经用过之后，回到「安装新 Agent」重新生成，不要复用旧命令。
 
- ```bash
- unzip certguard-agent-linux-x64.zip -d /opt/certguard
- chmod +x /opt/certguard/certguard-agent
- ```
+ 控制台命令里的 `--server` 是 `https://www.topssl.cn`。脚本还会接受 `--dir` 和 `--keep-identity`。不带这些参数时，安装目录是 `/opt/TopSSL-CertGuard-Agent`，数据目录是 `/var/lib/TopSSL-CertGuard-Agent`。
 
- ## 注册 Agent
+## 验证
 
- 使用一次性注册令牌进行注册：
+```bash
+systemctl status topssl-certguard-agent
+journalctl -u topssl-certguard-agent -f
+```
 
- ```bash
- /opt/certguard/certguard-agent --token ct_reg_xxxxxx --register-only
- ```
+服务处于运行中后，回到控制台确认该 Agent 为在线，再绑定证书。
 
- 成功后会在 `/var/lib/TopSSL-CertGuard-Agent/` 下生成 `agent.json` 配置文件。
-
- ## 创建 Systemd 服务
-
- 创建服务文件 `/etc/systemd/system/topssl-certguard-agent.service`：
-
- ```ini
- [Unit]
- Description=TopSSL CertGuard Agent
- After=network.target
-
- [Service]
- Type=simple
- ExecStart=/opt/certguard/certguard-agent
- Restart=always
- RestartSec=10
- User=root
-
- [Install]
- WantedBy=multi-user.target
- ```
-
- 启动服务：
-
- ```bash
- systemctl daemon-reload
- systemctl enable --now topssl-certguard-agent
- ```
-
- ## 验证安装
-
- ```bash
- systemctl status topssl-certguard-agent
-# 查看实时日志
- journalctl -u topssl-certguard-agent -f
- ```
-
- ## 配置自定义 API 地址
-
- 如果使用自建平台，需要指定 API 地址：
-
- ```bash
-# 通过命令行参数
- /opt/certguard/certguard-agent --server https://your-platform.com --token ct_reg_xxxxxx --register-only
-
-# 或编辑配置文件
- vi /var/lib/TopSSL-CertGuard-Agent/agent.json
-# 修改 "api_base_url" 字段
- ```
-
- ## 离线安装
-
- 如果服务器无法访问外网：
-
- 1. 在有网络的机器上下载二进制包
- 2. 通过 U 盘或内部网络传输到目标服务器
- 3. 按照上述步骤手动解压、注册、创建服务
-
- > 详情查看 **[配置文件说明](/ops/config)** 了解更多配置项。
+> 安装后的配置见 **[配置文件说明](/ops/config)**。

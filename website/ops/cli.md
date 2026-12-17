@@ -18,7 +18,7 @@ certguard-agent [options]
  | 参数 | 说明 | 示例 |
 |------|------|------|
 | `--token <t>` | 一次性注册令牌，仅首次运行需要 | `--token ct_reg_xxxxxx` |
-| `--server <url>` | 平台 API 地址（默认 `http://localhost:5003`） | `--server https://api.topssl.cn` |
+| `--server <url>` | 平台 API 地址（默认 `https://www.topssl.cn`） | `--server https://www.topssl.cn` |
 | `--update-secret <s>` | 更新 agent.json 中的 HMAC 密钥后退出 | `--update-secret new_secret_key` |
 | `--update <url>` | 下载更新包并替换 Agent 二进制后退出 | `--update https://.../agent.zip` |
 | `--data-dir <p>` | 数据目录路径 | `--data-dir /data/certguard` |
@@ -62,22 +62,13 @@ certguard-agent --update-secret <新密钥>
 
  ### 更新 Agent 版本
 
- ```bash
-certguard-agent --update https://agent.topssl.cn/download/certguard-agent-linux-x64.zip
-```
-
- Agent 会：
-
- 1. 下载更新包并验证
- 2. 备份当前版本到备份目录
- 3. 解压新版本替换文件
- 4. 自动退出，由更新脚本重启服务
+ 在控制台 Agent 详情中使用「手动更新」，见 [更新与卸载](/ops/update-uninstall)。文档不提供安装包下载地址。
 
  ### 查看版本
 
  ```bash
 certguard-agent --version
-# 输出: certguard-agent v1.1.3
+# 输出: certguard-agent v1.1.28
 ```
 
  ### 自定义数据目录

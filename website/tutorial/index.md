@@ -22,14 +22,14 @@ description: 真实场景下的 CertGuard Agent 部署教程：Nginx、Apache、
 
  Agent 在首次启动时会自动检测 Web 服务类型：
 
-- 检测顺序：**Nginx → Apache → IIS**
-- 如果只安装了其中一种，Agent 会自动选择对应的部署提供程序
-- 如果多种服务共存，以检测到的第一个为准
+- Windows 只检测 IIS（存在 `appcmd.exe`）
+- Linux 先检测 Nginx，没有再检测 Apache
+- 都没有时不能部署证书。Windows 上不会去找 Nginx 或 Apache
 
  ## 生产环境建议
 
  - **先测试后上线**：在测试环境验证后再部署到生产服务器
- - **配置正确的心跳间隔**：默认 60 秒，可根据需要调整（建议 30-300 秒）
+ - **心跳间隔**：默认 60 秒，由本地 `heartbeat_sec` 或 `--heartbeat` 决定。代码不限制范围，也不采用平台返回的 `next_poll_ms`
  - **监控服务状态**：配置外部监控检查 Agent 服务是否正常运行
  - **定期查看日志**：建议每天检查一次日志，确认证书部署正常
 

@@ -23,18 +23,18 @@ description: Linux + Apache 环境下使用 CertGuard Agent 自动部署 SSL 证
 
  ### 1. 自动检测 Apache
 
- 检测到 `/usr/sbin/apache2` 或 `/usr/sbin/httpd`，自动选择 ApacheProvider（检测顺序：Nginx → Apache → IIS）。
+ Linux 上先找 Nginx。没有 Nginx 时，检测到 `/usr/sbin/apache2` 或 `/usr/sbin/httpd` 才用 Apache。Windows 上不会选择 Apache。
 
  ### 2. 接收部署任务
 
- 在 TOPSSL.CN 控制台为 `example.com` 申请证书后，Agent 接收到 `deploy_cert` 任务，任务中携带证书全部域名（SAN 列表，含通配符域名）与证书内容。
+ 在 TOPSSL.CN 控制台为 `example.com` 申请证书后，Agent 接收到 `deploy_cert` 任务。任务里要有域名，以及 `cert_pem` 和 `key_pem`。
 
  ### 3. 证书写入
 
  Agent 将证书和私钥写入到：
 
  ```
- /etc/apache2/ssl/example.com/
+ /etc/apache2/ssl/example.com/    （存在 /etc/httpd 时改为 /etc/httpd/ssl/example.com/）
  ├── certificate.crt  (证书文件)
  └── private.key      (私钥文件，权限 600)
  ```

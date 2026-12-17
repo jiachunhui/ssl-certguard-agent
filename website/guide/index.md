@@ -1,6 +1,6 @@
 ---
 title: 项目概述
-description: CertGuard Agent 是轻量级 SSL 证书自动部署守护进程，配合 TOPSSL.CN 平台使用，自动完成 Nginx/Apache/IIS 证书部署与续签，私钥不出服务器。
+description: CertGuard Agent 在 Linux 上部署到 Nginx 或 Apache，在 Windows 上部署到 IIS。部署任务必须带证书和私钥。
 ---
 
  # 概述
@@ -24,18 +24,18 @@ description: CertGuard Agent 是轻量级 SSL 证书自动部署守护进程，�
 | Apache | Linux | ✅ 已支持，自动检测配置 |
 | IIS | Windows | ✅ 已支持，自动匹配站点绑定 |
 
- ## 核心原则：私钥不出服务器
+ ## 证书和私钥从哪里来
 
- 这是 CertGuard Agent 最重要的安全承诺。所有密钥对的生成和存储完全在您的服务器本地完成，TOPSSL.CN 平台仅下发经过 CA 签名的证书内容和任务指令。您的私钥始终掌握在您自己手中。
+ Agent 不在本地生成密钥。`deploy_cert` 必须同时带 `cert_pem` 和 `key_pem`，否则部署失败。Agent 把它们写到 Web 服务的证书目录：Nginx 使用 `/etc/nginx/ssl/<主域名>/`，Apache 使用 `/etc/httpd/ssl/` 或 `/etc/apache2/ssl/`。Linux 上私钥文件权限是 600。IIS 会把 PEM 转成 PFX 导入证书存储。
 
  ## 工作流程
 
  ![CertGuard Agent 工作原理图](/architecture.svg)
 
- 1. Agent 启动后自动检测本地 Web 服务类型，上报环境信息
- 2. 首次运行使用一次性令牌注册，之后全部使用 HMAC 签名通信
- 3. 每 60 秒发送心跳，同时拉取待执行的部署任务
- 4. 收到 `deploy_cert` 任务后：写入证书文件 → 重载 Web 服务 → 上报结果
+ 1. Windows 检测 IIS；Linux 先检测 Nginx，没有再检测 Apache。然后上报环境
+ 2. 没有已保存身份时，必须用一次性令牌注册。之后请求使用 HMAC 签名
+ 3. 按本地 `heartbeat_sec` 心跳（默认 60 秒）并拉取任务。平台响应里的 `next_poll_ms` 不会改这个间隔
+ 4. 收到带证书和私钥的 `deploy_cert` 后写入文件、重载 Web 服务并上报。没有 Web 服务时这次部署失败
 
  ## 继续阅读
 

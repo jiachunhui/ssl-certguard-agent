@@ -13,23 +13,24 @@ description: 如何更新 CertGuard Agent 版本以及彻底卸载 Agent：自�
 
  Agent 会自动通过心跳检测平台端的最新版本。当发现版本不一致时，Agent 会自动执行以下步骤：
 
- 1. 检测本机架构（linux-x64 / linux-arm64 / win-x64）
- 2. 从平台下载对应架构的更新包
- 3. 备份当前版本
- 4. 解压并替换文件
- 5. 退出主进程，由更新脚本自动重启服务
+ 1. 检测架构：linux-x64、linux-arm64、win-x64、win-arm64。其他系统不自动更新
+ 2. 下载 `{ApiBaseUrl}/agent/certguard-agent-{架构}.tar.gz`（Linux）或 `.zip`（Windows）
+ 3. 备份当前版本，但不备份正在运行的可执行文件本身
+ 4. 写出更新脚本后退出。脚本复制新文件并重启服务
+ 5. 命令行 `certguard-agent --update <url>` 只接受 zip，解压后提示手动重启，不会自己重启
 
  整个过程无需人工介入。
 
  ### 手动更新
 
- 如果希望手动控制更新时机：
+ 在 Agent 详情中可以打开「手动更新 Agent」。对话框里的 Linux / Windows 命令会保留现有配置与已绑定证书，并提示更新完成后 Agent 会自动重连，无需手动重启服务。
 
- ```bash
-certguard-agent --update https://agent.topssl.cn/download/certguard-agent-linux-x64.zip
-```
+ <figure>
+   <img src="/console/manual-update.png" alt="TOPSSL 控制台「手动更新 Agent」对话框，给出 Linux 与 Windows 更新命令" />
+   <figcaption>图：手动更新 Agent。命令分为 Linux 与 Windows，并写明保留现有配置与已绑定证书。</figcaption>
+ </figure>
 
- Agent 会下载更新包、备份旧版本、替换文件，然后退出。更新脚本会重新启动服务。
+ 更新请使用上面的控制台命令。文档不提供安装包下载地址。
 
  更新完成后，可在日志中查看新版本号确认更新成功。
 
@@ -51,7 +52,7 @@ certguard-agent --uninstall
 
  卸载过程执行以下步骤：
 
- 1. **停止并删除服务** — 停止运行中的 Agent 服务，并从系统中移除
+ 1. **停止服务** — Windows 上还会 `sc delete`。Linux 上是 `systemctl stop` 和 `disable`，不删除 unit 文件，也不通知平台。只有任务 `uninstall_agent` 会先注销
  2. **清理 PATH 环境变量**（仅 Windows）— 移除安装目录的系统 PATH
  3. **删除数据目录** — 删除日志、配置、临时证书等所有数据
  4. **删除安装目录** — 删除 Agent 二进制文件和相关文件

@@ -54,7 +54,7 @@ python _build/prepare_docs.py
 
 ## 部署前必改项
 
-1. **域名**：`.vitepress/config.ts` 中 `siteUrl`（当前为 `https://certguard.topssl.cn` 占位），影响 canonical / sitemap / OG 标签
+1. **域名**：`.vitepress/config.ts` 中 `siteUrl` 现为 `https://certguard.apps.grok.bot`，影响 canonical / sitemap / OG 标签。换域名时同时改 `public/robots.txt` 与 `public/llms.txt`
 2. **搜索引擎验证**：在 `config.ts` 的 `head` 中添加 Google/Bing 站点验证 meta
-3. **构建产物**：`.vitepress/dist/` 可部署到任意静态托管（Nginx / 腾讯云 COS / GitHub Pages 等）
-4. 建议在 `public/` 放置 `og-cover.png`（1200×630）作为社交分享图
+3. **构建产物**：`.vitepress/dist/` 由 `npm run build` 生成，托管配置见 `vercel.json`
+4. 社交分享图为 `public/og-cover.png`（1200×630）
