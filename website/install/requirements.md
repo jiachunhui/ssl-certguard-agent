@@ -33,8 +33,7 @@ description: 安装 CertGuard Agent 前的系统要求：操作系统、软件�
  ## 网络要求
 
 - Agent 需要能够访问 TOPSSL.CN 平台 API
-- 默认 API 地址：`http://localhost:5003`（自建平台）
-- 生产环境请配置正确的 API 地址
+- 默认 API 地址：`https://www.topssl.cn`
 - 出站连接即可，无需开放入站端口
 
  ## 硬件要求

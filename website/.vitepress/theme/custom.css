@@ -93,6 +93,23 @@
   border-radius: 8px;
 }
 
+.vp-doc ul.task-list {
+  list-style: none;
+  padding-left: 0.2rem;
+}
+
+.vp-doc ul.task-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.vp-doc ul.task-list input[type="checkbox"] {
+  margin-top: 0.4rem;
+  flex: none;
+  accent-color: var(--vp-c-brand-1);
+}
+
 .vp-doc figcaption {
   margin-top: 8px;
   color: var(--vp-c-text-2);

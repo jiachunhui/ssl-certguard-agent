@@ -18,7 +18,7 @@ certguard-agent [options]
  | 参数 | 说明 | 示例 |
 |------|------|------|
 | `--token <t>` | 一次性注册令牌，仅首次运行需要 | `--token ct_reg_xxxxxx` |
-| `--server <url>` | 平台 API 地址（默认 `http://localhost:5003`） | `--server https://api.topssl.cn` |
+| `--server <url>` | 平台 API 地址（默认 `https://www.topssl.cn`） | `--server https://www.topssl.cn` |
 | `--update-secret <s>` | 更新 agent.json 中的 HMAC 密钥后退出 | `--update-secret new_secret_key` |
 | `--update <url>` | 下载更新包并替换 Agent 二进制后退出 | `--update https://.../agent.zip` |
 | `--data-dir <p>` | 数据目录路径 | `--data-dir /data/certguard` |

@@ -22,7 +22,7 @@ description: agent.json 配置文件详解：查找位置、字段说明、编�
 
  ```json
  {
-   "api_base_url": "http://localhost:5003",
+   "api_base_url": "https://www.topssl.cn",
    "agent_id": "agt_xxxxxxxxxxxx",
    "agent_secret": "sk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
    "heartbeat_sec": 60,

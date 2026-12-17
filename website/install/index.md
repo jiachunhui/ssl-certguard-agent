@@ -27,7 +27,7 @@ description: 在 TOPSSL 控制台「安装新 Agent」复制带一次性令牌�
 | 磁盘空间 | 最低 50 MB |
 | 内存 | 最低 64 MB（空闲时约 20 MB） |
 | 权限 | Linux root / Windows 管理员 |
-| 网络 | 可访问 TOPSSL.CN API（默认 `http://localhost:5003`，生产环境需修改） |
+| 网络 | 可访问 TOPSSL.CN API（默认 `https://www.topssl.cn`） |
 
  ## 安装方式选择
 
@@ -39,9 +39,11 @@ description: 在 TOPSSL 控制台「安装新 Agent」复制带一次性令牌�
 
  ## 安装后检查清单
 
-- [ ] Agent 服务正在运行 (`systemctl status` / `Get-Service`)
-- [ ] 查看日志确认注册成功 (`journalctl -u topssl-certguard-agent` / `{DataDir}/logs/`)
-- [ ] 在 TOPSSL.CN 控制台确认 Agent 状态为在线
-- [ ] （可选）调整心跳间隔等配置
+<ul class="task-list">
+  <li><input type="checkbox" disabled> Agent 服务正在运行（<code>systemctl status</code> / <code>Get-Service</code>）</li>
+  <li><input type="checkbox" disabled> 查看日志确认注册成功（<code>journalctl -u topssl-certguard-agent</code> / <code>{DataDir}/logs/</code>）</li>
+  <li><input type="checkbox" disabled> 在 TOPSSL.CN 控制台确认 Agent 状态为在线</li>
+  <li><input type="checkbox" disabled> （可选）调整心跳间隔等配置</li>
+</ul>
 
  > 遇到安装问题？请查阅 **[常见问题](/faq)** 或 **[服务支持](/support)**。
