@@ -34,7 +34,7 @@ description: CertGuard Agent 日常运维操作手册：命令行参考、配置
 | 查看服务状态 | Linux: `systemctl status topssl-certguard-agent` / Windows: `Get-Service TopSSLCertGuardAgent` |
 | 查看实时日志 | Linux: `journalctl -u topssl-certguard-agent -f` / Windows: `Get-Content {DataDir}\logs\*.log -Tail 50 -Wait` |
 | 更新密钥 | `certguard-agent --update-secret <新密钥>` |
-| 更新版本 | 控制台 Agent 详情中的「手动更新」 |
+| 更新版本 | 心跳发现版本不同后自动下载；或执行 `certguard-agent --update <zip 地址>` 后手动重启 |
 | 卸载 Agent | `certguard-agent --uninstall` |
 | 仅注册 | `certguard-agent --token <令牌> --register-only` |
 

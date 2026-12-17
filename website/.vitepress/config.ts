@@ -12,7 +12,7 @@ const topsslBuyUrl = 'https://www.topssl.cn/ssl'
 const topsslDocsUrl = 'https://www.topssl.cn/docs'
 
 const seoDescription =
-  'CertGuard Agent 是 TOPSSL.CN（topssl.cn）的 Agent 功能，开源免费，在服务器上自动完成 Nginx、Apache、IIS 的证书部署与续签，私钥不出服务器。'
+  'CertGuard Agent 是 TOPSSL.CN 的 Agent。Linux 部署到 Nginx 或 Apache，Windows 部署到 IIS。部署任务必须带证书和私钥。'
 
 const sectionNames: Record<string, string> = {
   guide: '指南',
@@ -326,7 +326,7 @@ export default defineConfig({
 
     footer: {
       message:
-        'CertGuard Agent 是 <a href="https://www.topssl.cn">TOPSSL.CN</a> 的 Agent · 私钥不出服务器 · Apache License 2.0',
+        'CertGuard Agent 是 <a href="https://www.topssl.cn">TOPSSL.CN</a> 的 Agent · 部署任务带证书和私钥 · Apache License 2.0',
       copyright:
         '<a href="https://www.topssl.cn/login#register">注册</a> · <a href="https://www.topssl.cn/ssl">购买证书</a> · <a href="https://www.topssl.cn/docs">帮助文档</a> · 即将使用 certguard.topssl.cn · <a href="https://github.com/jiachunhui/ssl-certguard-agent">GitHub</a>',
     },

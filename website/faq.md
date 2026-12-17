@@ -82,7 +82,7 @@ description: CertGuard Agent 高频问题与解决方案汇总：安装、注册
 
  ### Q: Agent 占用多少资源？
 
-Agent 非常轻量，空闲时内存占用约 20 MB，CPU 占用几乎为 0。
+程序没有写内存或 CPU 占用。
 
 ### Q: 心跳正常但日志中反复出现失败错误？
 
@@ -101,7 +101,7 @@ Agent 非常轻量，空闲时内存占用约 20 MB，CPU 占用几乎为 0。
 
 #### 修复方法：重装并保留身份
 
-使用 `install.sh` v1.0.4 及以上版本提供的 `--keep-identity` 参数，可以在保留现有身份的前提下，重新下载并替换 Agent 二进制文件、重建 systemd 服务：
+本仓库的 `install.sh` 版本字符串是 `1.0.5`，支持 `--keep-identity`。它会保留现有身份，重新下载并替换二进制，再重建 systemd 服务：
 
 ```bash
 curl -fsSL https://www.topssl.cn/agent/install.sh | sudo bash -s -- \
@@ -117,9 +117,7 @@ curl -fsSL https://www.topssl.cn/agent/install.sh | sudo bash -s -- \
 4. 重建 systemd 服务
 5. 启动服务
 
-> **前提条件**：服务器上的 `install.sh` 必须是 **v1.0.4 或更高版本**。如果当前是 v1.0.3 或更早版本，`--keep-identity` 参数会被 `*) shift` 忽略而不生效，导致仍然走默认的强制重注册流程。
-
-> **注意**：v1.0.4 及以上版本的 `install.sh` 在**不加** `--keep-identity` 时，默认会清理旧身份并强制重新注册。因此执行时必须显式带上 `--keep-identity` 参数。
+> **注意**：当前这份 `install.sh` 在不加 `--keep-identity` 时，会清理旧的 `agent.json` 并用本次令牌重新注册。要保留身份就必须带上 `--keep-identity`。更早脚本怎么解析参数，这份仓库里看不到。
 
  ## 证书部署相关
 
@@ -222,7 +220,7 @@ curl -fsSL https://www.topssl.cn/agent/install.sh | sudo bash -s -- \
 
  ### Q: 我的私钥安全吗？
 
- **私钥始终在您的服务器上**。Agent 只接收签名证书和任务指令，私钥的生成和存储完全在本地完成。平台不知道也不存储您的私钥。
+ Agent 不在本地生成密钥。`deploy_cert` 必须带 `key_pem`，再写到 Web 服务的证书目录。Linux 上权限是 600。源码里没有把私钥上传走的步骤，但也不是只接收不含私钥的签名证书。
 
  ### Q: Agent 的通信安全吗？
 
@@ -256,7 +254,7 @@ curl -fsSL https://www.topssl.cn/agent/install.sh | sudo bash -s -- \
  
  1. 打开 **Windows 安全中心** → **病毒和威胁防护**
  2. 点击 **管理设置** → 在"排除项"下点击 **添加或删除排除项**
- 3. 点击 **添加排除项** → **文件夹**，选择 Agent 的安装目录（例如 `C:\Program Files\CertGuard`）
+ 3. 点击 **添加排除项** → **文件夹**，选择 Agent 的安装目录（默认 `%ProgramFiles%\TopSSL-CertGuard-Agent`）
  4. 也可直接添加进程排除：选择 **进程**，输入 `certguard-agent.exe`
 
  
@@ -264,7 +262,7 @@ curl -fsSL https://www.topssl.cn/agent/install.sh | sudo bash -s -- \
  
  各家杀毒软件操作方法类似，请在软件的"信任区"、"白名单"或"排除列表"中添加：
  
- - Agent 安装目录：`C:\Program Files\CertGuard`
+ - Agent 安装目录：`%ProgramFiles%\TopSSL-CertGuard-Agent`
  -  Agent 数据目录：`%ProgramData%\TopSSL-CertGuard-Agent`
  
  #### 方法二：自行编译（彻底解决）
@@ -297,7 +295,7 @@ curl -fsSL https://www.topssl.cn/agent/install.sh | sudo bash -s -- \
  ausearch -m avc -ts recent
 
 # 如果确实是被 SELinux 拦截，设置正确的上下文
- restorecon -Rv /opt/certguard
+ restorecon -Rv /opt/TopSSL-CertGuard-Agent
  ```
  
  ### Q：如何确认下载的 Agent 是安全的？
@@ -306,7 +304,7 @@ curl -fsSL https://www.topssl.cn/agent/install.sh | sudo bash -s -- \
  
  1. **代码完全开源** — 任何人都可以审查源码，确认没有恶意代码
  2. **可从源码自行编译** — 确保二进制与源码一致
- 3. **私钥不出服务器** — Agent 设计上不需要也不会上传私钥，通信记录可在日志中完整查看
+ 3. **部署任务带私钥** — 可以审阅 `key_pem` 如何被写入证书目录，源码里没有另写一条上传私钥的路径
  4. **社区监督** — 开源社区持续审查代码变更，及时发现异常
  
  您也可以通过以下方式验证完整性：

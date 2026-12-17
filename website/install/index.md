@@ -24,8 +24,8 @@ description: 在 TOPSSL 控制台「安装新 Agent」复制带一次性令牌�
 |------|------|
 | 操作系统 | Linux (x86_64 / arm64) 或 Windows (x86_64) |
 | .NET 运行时 | 无需预装（使用 Self-contained 发布包） |
-| 磁盘空间 | 最低 50 MB |
-| 内存 | 最低 64 MB（空闲时约 20 MB） |
+| 磁盘空间 | 程序没有写运行时下限。安装脚本要求临时目录至少 200 MB |
+| 内存 | 程序没有写内存下限 |
 | 权限 | Linux root / Windows 管理员 |
 | 网络 | 可访问 TOPSSL.CN API（默认 `https://www.topssl.cn`） |
 

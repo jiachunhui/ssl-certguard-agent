@@ -14,6 +14,8 @@ description: CertGuard Agent 日志查看、分析与管理：日志位置、级
  - **Linux**: `/var/lib/TopSSL-CertGuard-Agent/logs/`
  - **Windows**: `%ProgramData%\TopSSL-CertGuard-Agent\logs\`
 
+ 文件按天滚动，最多保留 7 个，单个文件超过 10 MB 也会换新文件。
+
  日志文件命名格式：
 
  ```
@@ -68,7 +70,7 @@ certguard-agent-20240102.log
  ## 日志内容示例
 
  ```log
-[2024-01-01 12:00:00 INF] CertGuard Agent v1.1.3 启动中...
+[2024-01-01 12:00:00 INF] CertGuard Agent v1.1.28 启动中...
 [2024-01-01 12:00:01 INF] 已加载身份信息: agt_xxxxxxxxxxxx
 [2024-01-01 12:00:01 INF] 就绪。Web=nginx, 系统=Linux, 心跳=60s
 [2024-01-01 12:01:01 INF] 发送心跳（版本=1.1.3）

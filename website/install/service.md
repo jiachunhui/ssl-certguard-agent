@@ -9,6 +9,10 @@ description: 如何管理 CertGuard Agent 系统服务：systemd 与 Windows 服
 
  ## Linux (Systemd)
 
+ 安装脚本写出的 unit 使用 `After=network-online.target`、`Restart=on-failure`、`RestartSec=10`，并设置 `Environment=DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`。`ExecStart` 会带上 `--data-dir`。
+
+
+
  ### 查看服务状态
 
  ```bash

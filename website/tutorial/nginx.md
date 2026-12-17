@@ -27,7 +27,7 @@ description: Linux + Nginx 环境下使用 CertGuard Agent 自动部署 SSL 证�
 
  ### 2. 接收部署任务
 
- 在 TOPSSL.CN 控制台为 `example.com` 申请证书后，平台会下发 `deploy_cert` 任务，任务中携带证书全部域名（SAN 列表，含通配符域名）与证书内容。
+ 在 TOPSSL.CN 控制台为 `example.com` 申请证书后，平台会下发 `deploy_cert` 任务。任务里要有域名，以及 `cert_pem` 和 `key_pem`。
 
  ### 3. 证书写入
 

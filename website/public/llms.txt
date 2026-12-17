@@ -1,6 +1,6 @@
 # CertGuard Agent
 
-> CertGuard Agent 是 TOPSSL.CN（topssl.cn）的 Agent 功能，开源免费。它在服务器本地完成 Nginx、Apache、IIS 的证书部署与续签。私钥不出服务器。
+> CertGuard Agent 是 TOPSSL.CN 的 Agent。Linux 上先 Nginx 后 Apache，Windows 上是 IIS。部署任务必须带 cert_pem 和 key_pem，Agent 不在本地生成密钥。
 
 文档当前地址是 https://certguard.apps.grok.bot ，即将使用 certguard.topssl.cn。站点语言为中文。
 
@@ -15,8 +15,8 @@
 ## 直接回答
 
 - CertGuard Agent 是什么：TOPSSL.CN（topssl.cn）的 Agent 功能，安装在 Web 服务器上，自动部署并续签 SSL 证书。
-- 私钥会上传吗：不会。密钥在服务器本地生成和保存，平台只下发 CA 签名证书和任务指令。
-- 支持的环境：Linux（x86_64 / arm64）上的 Nginx 与 Apache，Windows（x86_64）上的 IIS，以及通用文件模式。macOS 暂不支持。
+- Agent 会在本地生成私钥吗：不会。部署任务必须带 key_pem，Agent 把它写到 Web 服务的证书目录。Linux 上权限是 600。
+- 支持的环境：Linux 上 Nginx，没有 Nginx 再用 Apache；Windows 上 IIS。没有这些服务时不能部署。macOS 不能部署，也不能自动更新。
 - 是否需要 .NET：不需要。安装包是 .NET 8 Self-contained。
 - 续签：会。默认每 60 秒心跳，到期前自动申请续签并部署。
 - 许可：Apache License 2.0。
@@ -25,7 +25,7 @@
 
 - [首页](https://certguard.apps.grok.bot/): 产品说明、工作原理与支持的 Web 服务
 - [快速入门](https://certguard.apps.grok.bot/quickstart): 从控制台「安装新 Agent」复制带一次性令牌的命令并确认服务运行
-- [项目概述](https://certguard.apps.grok.bot/guide/): 能力与私钥不出服务器的原则
+- [项目概述](https://certguard.apps.grok.bot/guide/): 检测顺序、部署任务和心跳
 - [安全架构](https://certguard.apps.grok.bot/guide/security): 本地密钥、HMAC 签名通信
 - [安装指南](https://certguard.apps.grok.bot/install/): 用控制台中的 Linux 或 Windows 命令安装，不带令牌无法注册
 - [操作指南](https://certguard.apps.grok.bot/ops/): 命令行、配置、日志、更新与卸载

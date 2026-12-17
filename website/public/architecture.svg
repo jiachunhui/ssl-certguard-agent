@@ -66,5 +66,5 @@
   <text x="665" y="298" text-anchor="middle" font-size="12" font-weight="600" fill="#0891b2" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">③ 校验并重载</text>
 
   <!-- 底部说明 -->
-  <text x="480" y="442" text-anchor="middle" font-size="12.5" fill="#64748b" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">Agent 周期性主动与平台通信（60s 心跳），私钥始终留在服务器本地，平台仅下发签名证书</text>
+  <text x="480" y="442" text-anchor="middle" font-size="12.5" fill="#64748b" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">Agent 按本地心跳间隔与平台通信（默认 60 秒）。部署任务带证书和私钥，Agent 写到 Web 服务目录</text>
 </svg>

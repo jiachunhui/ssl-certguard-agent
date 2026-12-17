@@ -68,7 +68,7 @@ certguard-agent --update-secret <新密钥>
 
  ```bash
 certguard-agent --version
-# 输出: certguard-agent v1.1.3
+# 输出: certguard-agent v1.1.28
 ```
 
  ### 自定义数据目录
