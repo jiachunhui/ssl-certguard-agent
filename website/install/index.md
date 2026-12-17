@@ -9,6 +9,15 @@ description: CertGuard Agent 完整安装说明，覆盖 Linux 与 Windows 平�
 
  本文档提供 CertGuard Agent 的完整安装步骤。如果追求最快上手，请直接使用 [一键安装](/quickstart) 方式。
 
+ ## 在控制台安装
+
+ 登录 [TOPSSL.CN](https://topssl.cn) 后进入「服务器部署」，点击「安装新 Agent」，使用页面给出的 Linux 或 Windows 命令。
+
+ <figure>
+   <img src="/console/install-agent.png" alt="TOPSSL 控制台「服务器部署」页打开「安装新 Agent」，展示 Linux 与 Windows 安装命令" />
+   <figcaption>图：安装新 Agent。命令分 Linux 与 Windows 两段，随后等待上线并绑定证书。图中的安装令牌已打码。</figcaption>
+ </figure>
+
  ## 系统要求
 
 | 项目 | 要求 |

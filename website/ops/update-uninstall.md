@@ -23,7 +23,14 @@ description: 如何更新 CertGuard Agent 版本以及彻底卸载 Agent：自�
 
  ### 手动更新
 
- 如果希望手动控制更新时机：
+ 在 Agent 详情中可以打开「手动更新 Agent」。对话框里的 Linux / Windows 命令会保留现有配置与已绑定证书，并提示更新完成后 Agent 会自动重连，无需手动重启服务。
+
+ <figure>
+   <img src="/console/manual-update.png" alt="TOPSSL 控制台「手动更新 Agent」对话框，给出 Linux 与 Windows 更新命令" />
+   <figcaption>图：手动更新 Agent。命令分为 Linux 与 Windows，并写明保留现有配置与已绑定证书。</figcaption>
+ </figure>
+
+ 如果希望在服务器上自行指定更新包：
 
  ```bash
 certguard-agent --update https://agent.topssl.cn/download/certguard-agent-linux-x64.zip

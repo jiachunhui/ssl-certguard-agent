@@ -84,6 +84,23 @@
   scroll-margin-top: 80px;
 }
 
+.vp-doc figure {
+  margin: 16px 0 28px;
+}
+
+.vp-doc figure img {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+}
+
+.vp-doc figcaption {
+  margin-top: 8px;
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+}
+
 /* 首页特征卡片 hover 提升 */
 .vp-feature {
   transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;

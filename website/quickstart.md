@@ -21,6 +21,13 @@ description: 30 秒让您的服务器接入 CertGuard 证书自动部署：获�
 
  ## 第二步：一键安装
 
+ 在 [TOPSSL.CN](https://topssl.cn) 控制台打开「服务器部署」，点击「安装新 Agent」，复制抽屉里的命令。
+
+ <figure>
+   <img src="/console/install-agent.png" alt="TOPSSL 控制台「服务器部署」页打开「安装新 Agent」，展示 Linux 与 Windows 安装命令" />
+   <figcaption>图：安装新 Agent。按抽屉中的顺序执行安装命令、等待 Agent 上线，再绑定证书。图中的安装令牌已打码。</figcaption>
+ </figure>
+
  ### Linux 服务器
 
  在服务器上执行以下命令（需要 root 权限）：
