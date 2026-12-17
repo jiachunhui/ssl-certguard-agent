@@ -28,7 +28,7 @@ description: CertGuard Agent 高频问题与解决方案汇总：安装、注册
 
  可能原因和解决方法：
 
- 1. **网络不通**：检查服务器能否访问 `agent.topssl.cn`
+ 1. **网络不通**：检查服务器能否访问 `https://www.topssl.cn`
  2. **缺少 curl**：Linux 上安装 curl：`apt install curl` 或 `yum install curl`
  3. **PowerShell 执行策略**（Windows）：以管理员身份运行 `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`
  4. **SSL/TLS 错误**（Windows）：执行 `[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12`
@@ -37,11 +37,11 @@ description: CertGuard Agent 高频问题与解决方案汇总：安装、注册
 
  ### Q: 如何获取注册令牌？
 
- 登录 [TOPSSL.CN](https://topssl.cn) 控制台 → **Agent 管理** → **注册 Agent**，点击生成令牌。
+ 登录 [TOPSSL.CN](https://topssl.cn) 控制台，打开「服务器部署」，点击「安装新 Agent」。Linux 与 Windows 命令里已经包含一次性令牌，把整段命令复制到服务器执行。不要省略令牌，也不要自己编一个。
 
  ### Q: 注册令牌过期了怎么办？
 
- 令牌是一次性的，使用后即失效。如果过期或已使用，在控制台重新生成一个即可。
+ 令牌是一次性的，使用后即失效。过期或已经用过时，回到「安装新 Agent」重新生成，不要复用旧令牌。
 
  ### Q: 注册失败，提示"无效令牌"？
 
@@ -105,10 +105,10 @@ Agent 非常轻量，空闲时内存占用约 20 MB，CPU 占用几乎为 0。
 
 ```bash
 curl -fsSL https://www.topssl.cn/agent/install.sh | sudo bash -s -- \
-  --token ct_reg_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \
-  --server https://www.topssl.cn \
-  --keep-identity
+  --keep-identity --server https://www.topssl.cn
 ```
+
+这是保留现有身份的更新，不用于首次安装。首次安装必须从「安装新 Agent」复制带一次性令牌的命令。
 
 执行过程：
 1. 停止旧服务

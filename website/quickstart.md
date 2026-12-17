@@ -1,6 +1,6 @@
 ---
 title: 快速入门
-description: 30 秒让您的服务器接入 CertGuard 证书自动部署：获取注册令牌、一键安装、验证运行状态。
+description: 在 TOPSSL 控制台「安装新 Agent」复制带一次性令牌的命令，到 Linux 或 Windows 服务器执行并确认服务运行。
 ---
 
  # 快速入门
@@ -13,15 +13,15 @@ description: 30 秒让您的服务器接入 CertGuard 证书自动部署：获�
 - 服务器上已安装 Nginx / Apache / IIS 之一
 - 拥有 [TOPSSL.CN](https://topssl.cn) 账号
 
- ## 第一步：获取注册令牌
+ ## 第一步：生成安装命令
 
- 登录 TOPSSL.CN 控制台，进入 **Agent 管理** → **注册 Agent**，生成一个注册令牌。
+ 登录 [TOPSSL.CN](https://topssl.cn) 控制台，打开「服务器部署」，点击「安装新 Agent」。抽屉里的 Linux / Windows 命令已经带有一次性令牌。
 
- 令牌格式：`ct_reg_xxxxxxxxxxxxxxxx`
+ 令牌只用一次。过期或已经用过之后，在同一页面重新生成，不要复用旧令牌，也不要省略令牌。
 
- ## 第二步：一键安装
+ ## 第二步：在服务器上执行
 
- 在 [TOPSSL.CN](https://topssl.cn) 控制台打开「服务器部署」，点击「安装新 Agent」，复制抽屉里的命令。
+ 把控制台里对应系统的命令原样复制到服务器执行。下面只说明命令形态，尖括号里的令牌必须来自控制台，不能手写。
 
  <figure>
    <img src="/console/install-agent.png" alt="TOPSSL 控制台「服务器部署」页打开「安装新 Agent」，展示 Linux 与 Windows 安装命令" />
@@ -30,22 +30,18 @@ description: 30 秒让您的服务器接入 CertGuard 证书自动部署：获�
 
  ### Linux 服务器
 
- 在服务器上执行以下命令（需要 root 权限）：
+ 以 root 执行控制台给出的命令。形态为：
 
  ```bash
- curl -fsSL https://agent.topssl.cn/install | bash -s -- --token ct_reg_xxxxxx
+ curl -fsSL https://www.topssl.cn/agent/install.sh | bash -s -- --token <一次性令牌> --server https://www.topssl.cn
  ```
-
- 将命令中的 `ct_reg_xxxxxx` 替换为您的实际注册令牌。
 
  ### Windows 服务器
 
- 以管理员身份打开 PowerShell，执行：
+ 以管理员身份执行控制台给出的 PowerShell 命令。形态为：
 
  ```powershell
- [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
- iex ((New-Object System.Net.WebClient).DownloadString('https://agent.topssl.cn/install.ps1'))
- Install-CertGuardAgent -Token ct_reg_xxxxxx
+ powershell -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; iex ([System.Text.Encoding]::UTF8.GetString((New-Object System.Net.WebClient).DownloadData('https://www.topssl.cn/agent/install.ps1'))); Install-CertGuardAgent -Token <一次性令牌> -Server 'https://www.topssl.cn'"
  ```
 
  ## 第三步：验证运行状态

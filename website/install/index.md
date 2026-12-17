@@ -1,6 +1,6 @@
 ---
 title: 安装指南
-description: CertGuard Agent 完整安装说明，覆盖 Linux 与 Windows 平台：系统要求、安装方式选择、安装后检查清单。
+description: 在 TOPSSL 控制台「安装新 Agent」复制带一次性令牌的 Linux 或 Windows 命令。不带令牌无法完成安装。
 ---
 
  # 安装指南
@@ -11,7 +11,7 @@ description: CertGuard Agent 完整安装说明，覆盖 Linux 与 Windows 平�
 
  ## 在控制台安装
 
- 登录 [TOPSSL.CN](https://topssl.cn) 后进入「服务器部署」，点击「安装新 Agent」，使用页面给出的 Linux 或 Windows 命令。
+ 登录 [TOPSSL.CN](https://topssl.cn) 后进入「服务器部署」，点击「安装新 Agent」，把带一次性令牌的 Linux 或 Windows 命令复制到服务器执行。不带令牌的手动安装无法注册。令牌过期后在控制台重新生成，不要复用旧令牌。
 
  <figure>
    <img src="/console/install-agent.png" alt="TOPSSL 控制台「服务器部署」页打开「安装新 Agent」，展示 Linux 与 Windows 安装命令" />
@@ -33,9 +33,9 @@ description: CertGuard Agent 完整安装说明，覆盖 Linux 与 Windows 平�
 
 | 方式 | 适用场景 | 难度 |
 |------|----------|------|
-| [一键安装脚本](/quickstart) | 首次体验、快速部署 | ⭐ |
-| [Linux 手动安装](/install/linux) | 自定义安装路径、离线环境 | ⭐⭐ |
-| [Windows 手动安装](/install/windows) | 自定义安装、需要精细控制 | ⭐⭐ |
+| [快速入门](/quickstart) | 复制控制台命令并确认服务运行 | ⭐ |
+| [Linux 安装](/install/linux) | 在 Linux 服务器执行控制台中的 Linux 命令 | ⭐ |
+| [Windows 安装](/install/windows) | 在 Windows 服务器执行控制台中的 Windows 命令 | ⭐ |
 
  ## 安装后检查清单
 

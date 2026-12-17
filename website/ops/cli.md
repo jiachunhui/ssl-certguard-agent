@@ -62,16 +62,7 @@ certguard-agent --update-secret <新密钥>
 
  ### 更新 Agent 版本
 
- ```bash
-certguard-agent --update https://agent.topssl.cn/download/certguard-agent-linux-x64.zip
-```
-
- Agent 会：
-
- 1. 下载更新包并验证
- 2. 备份当前版本到备份目录
- 3. 解压新版本替换文件
- 4. 自动退出，由更新脚本重启服务
+ 在控制台 Agent 详情中使用「手动更新」，见 [更新与卸载](/ops/update-uninstall)。文档不提供安装包下载地址。
 
  ### 查看版本
 

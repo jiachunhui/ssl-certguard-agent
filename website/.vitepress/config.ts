@@ -94,19 +94,19 @@ const quickstartHowTo = {
   '@context': 'https://schema.org',
   '@type': 'HowTo',
   name: '安装并启动 CertGuard Agent',
-  description: '获取一次性注册令牌，在 Linux 或 Windows 上一键安装，并确认服务已运行。',
+  description: '在控制台「安装新 Agent」复制带一次性令牌的命令，到 Linux 或 Windows 服务器执行，并确认服务已运行。',
   step: [
     {
       '@type': 'HowToStep',
       position: 1,
-      name: '获取注册令牌',
-      text: '登录 TOPSSL.CN 控制台，进入 Agent 管理，注册 Agent 并生成一次性令牌。',
+      name: '生成安装命令',
+      text: '登录 TOPSSL.CN 控制台，打开服务器部署，点击安装新 Agent。命令里的令牌一次性有效，过期后重新生成，不要复用。',
     },
     {
       '@type': 'HowToStep',
       position: 2,
-      name: '一键安装',
-      text: 'Linux 以 root 执行安装脚本；Windows 以管理员身份在 PowerShell 中执行安装命令。把命令里的令牌换成刚生成的令牌。',
+      name: '在服务器执行',
+      text: '把控制台给出的 Linux 或 Windows 命令原样复制到服务器执行。Linux 使用 https://www.topssl.cn/agent/install.sh，Windows 使用 https://www.topssl.cn/agent/install.ps1。',
     },
     {
       '@type': 'HowToStep',
@@ -279,8 +279,8 @@ export default defineConfig({
           items: [
             { text: '安装概览', link: '/install/' },
             { text: '系统要求', link: '/install/requirements' },
-            { text: 'Linux 手动安装', link: '/install/linux' },
-            { text: 'Windows 手动安装', link: '/install/windows' },
+            { text: 'Linux 安装', link: '/install/linux' },
+            { text: 'Windows 安装', link: '/install/windows' },
             { text: '服务管理', link: '/install/service' },
           ],
         },
